@@ -1,0 +1,31 @@
+{% block subject %}Reset Your Password - Book Ecommerce{% endblock %}
+
+{% block body_text %}
+    Hello,
+
+    You requested a password reset for your Book Ecommerce account. Click the link below to set a new password:
+
+    {{ url('app_reset_password', {'token': resetToken.token}) }}
+
+    This link expires in {{ resetToken.expirationMessageKey|trans(resetToken.expirationMessageData, 'ResetPasswordBundle') }}. If you didn’t request this, ignore this email.
+
+    Thanks,
+    Book Ecommerce Team
+{% endblock %}
+
+{% block body_html %}
+    <div style="font-family: Arial, sans-serif; background-color: #f4f4f4; color: #333; padding: 20px;">
+        <div style="max-width: 600px; margin: 0 auto; padding: 20px; background-color: #ffffff; border-radius: 8px;">
+            <h2>Reset Your Password</h2>
+            <p>Hello,</p>
+            <p>You requested a password reset for your Book Ecommerce account. Click the button below to set a new password:</p>
+            <p>
+                <a href="{{ url('app_reset_password', {'token': resetToken.token}) }}" style="display: inline-block; padding: 10px 20px; background-color: #06b6d4; color: #ffffff; text-decoration: none; border-radius: 5px;">Reset Password</a>
+            </p>
+            <p>This link expires in {{ resetToken.expirationMessageKey|trans(resetToken.expirationMessageData, 'ResetPasswordBundle') }}. If you didn’t request this, please ignore this email.</p>
+            <div style="margin-top: 20px; font-size: 12px; color: #666;">
+                <p>Thanks,<br>Book Ecommerce Team</p>
+            </div>
+        </div>
+    </div>
+{% endblock %}

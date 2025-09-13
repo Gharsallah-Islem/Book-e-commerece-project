@@ -1,0 +1,22 @@
+{% extends 'admin_base.html.twig' %}
+
+{% block title %}Admin - Edit Category - Book Haven{% endblock %}
+
+{% block admin_content %}
+    <h1 class="text-4xl font-playfair font-bold text-blue-900 mb-8 animate__animated animate__fadeInDown">Edit Category</h1>
+
+    <div class="glass-card p-8 rounded-2xl shadow-xl animate__animated animate__fadeIn">
+        {{ form_start(form, {'attr': {'class': 'space-y-6'}}) }}
+        <div class="grid grid-cols-1 gap-8">
+            {{ form_row(form.label) }}
+            {{ form_row(form.description) }}
+        </div>
+        <button type="submit" class="btn-primary px-6 py-3 mt-6 font-roboto text-lg transform hover:scale-105 transition duration-300">Update Category</button>
+        {{ form_end(form) }}
+    </div>
+
+    <div class="mt-6 flex space-x-4">
+        <a href="{{ path('admin_categories') }}" class="text-blue-900 hover:text-gold-500 font-roboto text-lg underline transition duration-200">Back to Categories List</a>
+        {{ include('admin/category/_delete_form.html.twig') }}
+    </div>
+{% endblock %}

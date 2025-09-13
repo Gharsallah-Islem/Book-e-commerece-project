@@ -1,0 +1,590 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Book Haven - Discover Your Next Great Read{% endblock %}
+
+{% block body %}
+    <!-- Hero Section with Parallax -->
+    <section class="relative min-h-screen flex items-center justify-center bg-cover bg-center parallax" style="background-image: url('https://images.unsplash.com/photo-1524995997946-a1c2e315a42f?ixlib=rb-4.0.3&auto=format&fit=crop&w=1770&q=80');">
+        <div class="absolute inset-0 bg-gradient-to-b from-blue-900/70 to-blue-900/30"></div>
+        <div class="relative z-10 text-center text-white px-6 py-20">
+            <h1 class="text-5xl md:text-7xl font-playfair font-extrabold mb-4 animate__animated animate__fadeInDown">Welcome to Book Haven</h1>
+            <p class="text-xl md:text-2xl mb-8 font-roboto font-light animate__animated animate__fadeInUp" data-delay="0.2s">Embark on a literary journey with our curated collection of books.</p>
+            <div class="relative max-w-lg mx-auto mb-8">
+                <input type="text" id="live-search" placeholder="Search for books, authors, or genres..." class="w-full p-4 pr-12 rounded-full text-gray-800 focus:outline-none focus:ring-2 focus:ring-gold-500 bg-white/90 shadow-lg font-roboto text-base transition-all duration-300" value="{{ search_query }}">
+                <button onclick="performLiveSearch()" class="absolute right-4 top-1/2 transform -translate-y-1/2 text-gray-500 hover:text-gold-500 transition-all duration-300">
+                    <i class="fas fa-search text-lg"></i>
+                </button>
+            </div>
+            <a href="/catalog" class="btn-primary px-8 py-4 rounded-full text-lg font-roboto font-semibold shadow-md hover:shadow-xl transition-all duration-500 animate__animated animate__pulse" data-delay="0.4s">Explore Our Collection</a>
+            <div class="mt-6 text-sm font-roboto text-gray-200 animate__animated animate__fadeInUp" data-delay="0.6s">Free shipping on orders over $50</div>
+        </div>
+    </section>
+
+    <!-- Search Results Section with Pagination -->
+    {% if search_query %}
+        <section class="section-padding bg-gray-50">
+            <div class="container mx-auto px-4">
+                <h2 class="text-4xl font-playfair font-bold text-center text-blue-900 mb-12">Search Results for "{{ search_query }}"</h2>
+                {% if search_results is not empty %}
+                    {% set items_per_page = 8 %}
+                    {% set total_items = search_results|length %}
+                    {% set total_pages = (total_items / items_per_page)|round(0, 'ceil') %}
+                    {% set current_page = app.request.query.get('page', 1)|number_format %}
+                    {% set current_page = current_page < 1 ? 1 : (current_page > total_pages ? total_pages : current_page) %}
+                    {% set start_index = (current_page - 1) * items_per_page %}
+                    {% set paginated_results = search_results|slice(start_index, items_per_page) %}
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                        {% for book in paginated_results %}
+                            <div class="card p-4 rounded-xl bg-white shadow-md hover:shadow-xl transition-all duration-300 group">
+                                <a href="{{ path('app_book_details', {'id': book.id}) }}" class="block">
+                                    <div class="relative overflow-hidden rounded-lg mb-4">
+                                        <img src="{{ book.image|default('https://placehold.co/150x150/1a365d/ffffff?text=Book') }}" alt="{{ book.title }}" class="w-full h-48 object-cover transition-transform duration-500 group-hover:scale-105">
+                                        <div class="absolute inset-0 bg-gradient-to-t from-blue-900/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+                                    </div>
+                                    <h3 class="text-lg font-playfair font-semibold text-blue-900 group-hover:text-gold-500 transition-colors duration-300">{{ book.title }}</h3>
+                                    <p class="text-gray-600 font-roboto text-sm">{{ book.author }}</p>
+                                    <p class="text-gold-500 font-bold font-roboto mt-1">${{ book.price }}</p>
+                                </a>
+                                <button onclick="addToCart({{ book.id }})" class="mt-4 w-full btn-primary py-2 rounded-lg font-roboto text-sm">Add to Cart</button>
+                            </div>
+                        {% endfor %}
+                    </div>
+
+                    <!-- Pagination -->
+                    {% if total_pages > 1 %}
+                        <nav class="flex justify-center mt-12" aria-label="Pagination">
+                            <ul class="inline-flex items-center space-x-2">
+                                <!-- Previous Button -->
+                                <li>
+                                    <a href="{{ path('app_home', {'q': search_query, 'page': current_page - 1}) }}" class="pagination-btn {{ current_page == 1 ? 'opacity-50 cursor-not-allowed' : '' }}" {% if current_page == 1 %}aria-disabled="true"{% endif %} aria-label="Previous">
+                                        <i class="fas fa-chevron-left"></i>
+                                    </a>
+                                </li>
+                                <!-- Page Numbers -->
+                                {% for page in 1..total_pages %}
+                                    {% if page == 1 or page == total_pages or (page >= current_page - 2 and page <= current_page + 2) %}
+                                        <li>
+                                            <a href="{{ path('app_home', {'q': search_query, 'page': page}) }}" class="pagination-btn {{ current_page == page ? 'pagination-active' : '' }}" aria-label="Page {{ page }}">{{ page }}</a>
+                                        </li>
+                                    {% elseif (page == current_page - 3 or page == current_page + 3) %}
+                                        <li>
+                                            <span class="pagination-btn pagination-ellipsis">...</span>
+                                        </li>
+                                    {% endif %}
+                                {% endfor %}
+                                <!-- Next Button -->
+                                <li>
+                                    <a href="{{ path('app_home', {'q': search_query, 'page': current_page + 1}) }}" class="pagination-btn {{ current_page == total_pages ? 'opacity-50 cursor-not-allowed' : '' }}" {% if current_page == total_pages %}aria-disabled="true"{% endif %} aria-label="Next">
+                                        <i class="fas fa-chevron-right"></i>
+                                    </a>
+                                </li>
+                            </ul>
+                        </nav>
+                    {% endif %}
+                {% else %}
+                    <p class="text-center text-gray-600 font-roboto text-lg">No books found matching your search.</p>
+                {% endif %}
+            </div>
+        </section>
+    {% endif %}
+
+    <!-- Featured Books Section -->
+    <section class="section-padding bg-white">
+        <div class="container mx-auto px-4">
+            <h2 class="text-4xl font-playfair font-bold text-center text-blue-900 mb-12">Featured Books</h2>
+            <div class="relative">
+                <div class="owl-carousel">
+                    {% for book in featured_books %}
+                        <div class="card p-6 min-w-[250px] bg-white rounded-xl shadow-md hover:shadow-xl transition-all duration-300 group">
+                            <a href="{{ path('app_book_details', {'id': book.id}) }}" class="block">
+                                <div class="relative overflow-hidden rounded-lg mb-4">
+                                    <img src="{{ book.image|default('https://placehold.co/150x150/1a365d/ffffff?text=Book') }}" alt="{{ book.title }}" class="w-full h-48 object-cover transition-transform duration-500 group-hover:scale-105">
+                                    <div class="absolute inset-0 bg-gradient-to-t from-blue-900/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+                                </div>
+                                <h3 class="text-xl font-playfair font-semibold text-blue-900 group-hover:text-gold-500 transition-colors duration-300">{{ book.title }}</h3>
+                                <p class="text-gray-600 font-roboto text-sm">{{ book.author }}</p>
+                                <p class="text-gold-500 font-bold font-roboto mt-2">${{ book.price }}</p>
+                            </a>
+                            <button onclick="addToCart({{ book.id }})" class="mt-4 w-full btn-primary py-2 rounded-lg font-roboto text-sm">Add to Cart</button>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Featured Categories with Enhanced Grid -->
+    <section class="section-padding bg-gray-50">
+        <div class="container mx-auto px-4">
+            <h2 class="text-4xl font-playfair font-bold text-center text-blue-900 mb-12">Browse by Genre</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                {% for category in categories %}
+                    <div class="card p-6 rounded-xl overflow-hidden group hover:shadow-2xl transition-all duration-300 bg-white">
+                        <a href="{{ path('app_book_catalog', {'search[category]': category.id}) }}" class="block text-center">
+                            <div class="relative w-20 h-20 mx-auto mb-4 overflow-hidden rounded-full">
+                                <img src="https://placehold.co/80x80/1a365d/ffffff?text={{ category.label|url_encode }}" alt="{{ category.label }}" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110">
+                                <div class="absolute inset-0 bg-gradient-to-t from-blue-900/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+                            </div>
+                            <h3 class="text-xl font-playfair font-semibold text-blue-900 group-hover:text-gold-500 transition-colors duration-300">{{ category.label }}</h3>
+                        </a>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    </section>
+
+    <!-- Trending Books Section -->
+    <section class="section-padding bg-white">
+        <div class="container mx-auto px-4">
+            <h2 class="text-4xl font-playfair font-bold text-center text-blue-900 mb-12">Trending Books</h2>
+            <div class="relative">
+                <div class="owl-carousel">
+                    {% for book in trending_books %}
+                        <div class="card p-6 min-w-[250px] bg-white rounded-xl shadow-md hover:shadow-xl transition-all duration-300 group">
+                            <a href="{{ path('app_book_details', {'id': book.id}) }}" class="block">
+                                <div class="relative overflow-hidden rounded-lg mb-4">
+                                    <img src="{{ book.image|default('https://placehold.co/150x150/1a365d/ffffff?text=Book') }}" alt="{{ book.title }}" class="w-full h-48 object-cover transition-transform duration-500 group-hover:scale-105">
+                                    <div class="absolute inset-0 bg-gradient-to-t from-blue-900/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+                                </div>
+                                <h3 class="text-xl font-playfair font-semibold text-blue-900 group-hover:text-gold-500 transition-colors duration-300">{{ book.title }}</h3>
+                                <p class="text-gray-600 font-roboto text-sm">{{ book.author }}</p>
+                                <p class="text-gold-500 font-bold font-roboto mt-2">${{ book.price }}</p>
+                            </a>
+                            <button onclick="addToCart({{ book.id }})" class="mt-4 w-full btn-primary py-2 rounded-lg font-roboto text-sm">Add to Cart</button>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Deals Section -->
+    <section class="section-padding bg-gray-50">
+        <div class="container mx-auto px-4">
+            <h2 class="text-4xl font-playfair font-bold text-center text-blue-900 mb-12">Best Deals</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                {% for book in deals %}
+                    <div class="card p-4 rounded-xl bg-white shadow-md hover:shadow-xl transition-all duration-300 group">
+                        <a href="{{ path('app_book_details', {'id': book.id}) }}" class="block">
+                            <div class="relative overflow-hidden rounded-lg mb-4">
+                                <img src="{{ book.image|default('https://placehold.co/150x150/1a365d/ffffff?text=Book') }}" alt="{{ book.title }}" class="w-full h-48 object-cover transition-transform duration-500 group-hover:scale-105">
+                                <div class="absolute inset-0 bg-gradient-to-t from-blue-900/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+                            </div>
+                            <h3 class="text-lg font-playfair font-semibold text-blue-900 group-hover:text-gold-500 transition-colors duration-300">{{ book.title }}</h3>
+                            <p class="text-gray-600 font-roboto text-sm">{{ book.author }}</p>
+                            <p class="text-gold-500 font-bold font-roboto mt-1">${{ book.price }}</p>
+                        </a>
+                        <button onclick="addToCart({{ book.id }})" class="mt-4 w-full btn-primary py-2 rounded-lg font-roboto text-sm">Add to Cart</button>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    </section>
+
+    <!-- Customer Testimonials Section -->
+    <section class="section-padding bg-white">
+        <div class="container mx-auto px-4">
+            <h2 class="text-4xl font-playfair font-bold text-center text-blue-900 mb-12">What Our Readers Say</h2>
+            <div class="owl-testimonials">
+                {% set static_testimonials = [
+                    { 'name': 'Amelia Carter', 'avatar': 'https://placehold.co/80x80/1a365d/ffffff?text=AC', 'quote': 'Book Haven has an incredible selection! I found rare editions I couldn’t find anywhere else.', 'rating': 5 },
+                    { 'name': 'Liam Zhang', 'avatar': 'https://placehold.co/80x80/2a4365/ffffff?text=LZ', 'quote': 'The customer service is top-notch. My order arrived faster than expected, beautifully packaged!', 'rating': 5 },
+                    { 'name': 'Sofia Alvarez', 'avatar': 'https://placehold.co/80x80/3a506b/ffffff?text=SA', 'quote': 'I love the curated recommendations. Every book I’ve bought here has been a delight to read.', 'rating': 4 },
+                    { 'name': 'Ethan Brooks', 'avatar': 'https://placehold.co/80x80/1a365d/ffffff?text=EB', 'quote': 'A seamless shopping experience with a gorgeous website. Highly recommend Book Haven!', 'rating': 5 }
+                ] %}
+                {% for testimonial in static_testimonials %}
+                    <div class="card p-6 text-center bg-white rounded-xl shadow-md hover:shadow-xl transition-all duration-300">
+                        <img src="{{ testimonial.avatar }}" alt="{{ testimonial.name }}" class="testimonial-avatar mx-auto mb-4 w-16 h-16 rounded-full shadow-md border-2 border-gold-500">
+                        <p class="text-gray-600 font-roboto italic mb-4">"{{ testimonial.quote }}"</p>
+                        <h4 class="text-lg font-playfair font-semibold text-blue-900">{{ testimonial.name }}</h4>
+                        <div class="flex justify-center space-x-1 mt-2">
+                            {% for i in 1..testimonial.rating %}
+                                <span class="text-yellow-400 text-lg">★</span>
+                            {% endfor %}
+                            {% for i in (testimonial.rating + 1)..5 %}
+                                <span class="text-gray-300 text-lg">★</span>
+                            {% endfor %}
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+            <!-- Fallback Static Display -->
+            <div class="testimonials-fallback hidden">
+                {% for testimonial in static_testimonials %}
+                    <div class="card p-6 text-center mb-6 bg-white rounded-xl shadow-md">
+                        <img src="{{ testimonial.avatar }}" alt="{{ testimonial.name }}" class="testimonial-avatar mx-auto mb-4 w-16 h-16 rounded-full shadow-md border-2 border-gold-500">
+                        <p class="text-gray-600 font-roboto italic mb-4">"{{ testimonial.quote }}"</p>
+                        <h4 class="text-lg font-playfair font-semibold text-blue-900">{{ testimonial.name }}</h4>
+                        <div class="flex justify-center space-x-1 mt-2">
+                            {% for i in 1..testimonial.rating %}
+                                <span class="text-yellow-400 text-lg">★</span>
+                            {% endfor %}
+                            {% for i in (testimonial.rating + 1)..5 %}
+                                <span class="text-gray-300 text-lg">★</span>
+                            {% endfor %}
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    </section>
+
+    <!-- Newsletter Signup Section -->
+    <section class="section-padding bg-blue-900 text-white">
+        <div class="container mx-auto px-4 text-center">
+            <h2 class="text-4xl font-playfair font-bold mb-4">Join Our Literary Community</h2>
+            <p class="text-lg font-roboto mb-8">Subscribe to our newsletter for exclusive offers and updates.</p>
+            <form id="newsletter-form" class="max-w-md mx-auto flex items-center space-x-4">
+                <input type="email" id="newsletter-email" placeholder="Enter your email" class="w-full p-3 rounded-full text-gray-800 focus:outline-none focus:ring-2 focus:ring-gold-500 font-roboto text-sm" required>
+                <button type="submit" class="btn-primary px-6 py-3 rounded-full font-roboto text-sm">Subscribe</button>
+            </form>
+            <p id="newsletter-success" class="hidden mt-4 text-green-400 font-roboto">Thank you for subscribing!</p>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-blue-900 text-white py-12">
+        <div class="container mx-auto px-4">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+                <div>
+                    <h3 class="text-xl font-playfair font-semibold mb-4">Contact Us</h3>
+                    <p class="font-roboto">Email: support@bookhaven.com</p>
+                    <p class="font-roboto">Phone: +1-800-BOOKS-99</p>
+                </div>
+                <div>
+                    <h3 class="text-xl font-playfair font-semibold mb-4">Follow Us</h3>
+                    <div class="flex space-x-4">
+                        <a href="#" class="text-gold-500 hover:text-white transition-all duration-300" aria-label="Facebook"><i class="fab fa-facebook-f text-lg"></i></a>
+                        <a href="#" class="text-gold-500 hover:text-white transition-all duration-300" aria-label="Twitter"><i class="fab fa-twitter text-lg"></i></a>
+                        <a href="#" class="text-gold-500 hover:text-white transition-all duration-300" aria-label="Instagram"><i class="fab fa-instagram text-lg"></i></a>
+                    </div>
+                </div>
+                <div>
+                    <h3 class="text-xl font-playfair font-semibold mb-4">Quick Links</h3>
+                    <div class="accordion">
+                        <button class="accordion-toggle text-lg font-roboto mb-2 flex justify-between w-full text-left">About Us <i class="fas fa-chevron-down ml-2 transition-transform duration-300"></i></button>
+                        <div class="accordion-content hidden pl-4">
+                            <a href="/about" class="block text-gray-300 hover:text-white font-roboto">Our Story</a>
+                            <a href="/team" class="block text-gray-300 hover:text-white font-roboto">Our Team</a>
+                        </div>
+                        <button class="accordion-toggle text-lg font-roboto mb-2 flex justify-between w-full text-left">Help <i class="fas fa-chevron-down ml-2 transition-transform duration-300"></i></button>
+                        <div class="accordion-content hidden pl-4">
+                            <a href="/faq" class="block text-gray-300 hover:text-white font-roboto">FAQ</a>
+                            <a href="/support" class="block text-gray-300 hover:text-white font-roboto">Support</a>
+                        </div>
+                        <button class="accordion-toggle text-lg font-roboto mb-2 flex justify-between w-full text-left">Terms <i class="fas fa-chevron-down ml-2 transition-transform duration-300"></i></button>
+                        <div class="accordion-content hidden pl-4">
+                            <a href="/terms" class="block text-gray-300 hover:text-white font-roboto">Terms of Service</a>
+                            <a href="/privacy" class="block text-gray-300 hover:text-white font-roboto">Privacy Policy</a>
+                        </div>
+                    </div>
+                </div>
+                <div>
+                    <h3 class="text-xl font-playfair font-semibold mb-4">Newsletter Subscribers</h3>
+                    <p id="subscriber-count" class="text-gold-500 font-roboto">10,245</p>
+                </div>
+            </div>
+            <p class="text-center mt-8 text-gray-400 font-roboto">© 2025 Book Haven. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <!-- Inline CSS for Enhanced Styling -->
+    <style>
+        /* General Section Padding */
+        .section-padding {
+            padding: 5rem 0;
+            position: relative;
+            overflow: visible;
+        }
+
+        /* Parallax Effect */
+        .parallax {
+            background-attachment: fixed;
+            background-position: center;
+        }
+        @media (max-width: 768px) {
+            .parallax {
+                background-attachment: scroll;
+            }
+        }
+
+        /* Card Styling */
+        .card {
+            transition: all 0.3s ease-in-out;
+        }
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+        /* Pagination Styling */
+        .pagination-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 2.5rem;
+            height: 2.5rem;
+            border-radius: 9999px;
+            background-color: #ffffff;
+            border: 1px solid #e5e7eb;
+            color: #1a365d;
+            font-family: 'Roboto', sans-serif;
+            font-size: 0.875rem;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+        .pagination-btn:hover:not([aria-disabled="true"]) {
+            background-color: #f0c14b;
+            border-color: #f0c14b;
+            color: #ffffff;
+            transform: scale(1.05);
+        }
+        .pagination-active {
+            background-color: #1a365d;
+            border-color: #1a365d;
+            color: #ffffff;
+            font-weight: 700;
+        }
+        .pagination-ellipsis {
+            background: none;
+            border: none;
+            color: #1a365d;
+            pointer-events: none;
+        }
+
+        /* Owl Carousel Styling */
+        .owl-carousel .owl-nav .owl-prev,
+        .owl-carousel .owl-nav .owl-next {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 2rem;
+            color: #1a365d;
+            background: rgba(255, 255, 255, 0.8);
+            padding: 0.5rem 1rem;
+            border-radius: 9999px;
+            transition: all 0.3s ease;
+        }
+        .owl-carousel .owl-nav .owl-prev:hover,
+        .owl-carousel .owl-nav .owl-next:hover {
+            background: #f0c14b;
+            color: #ffffff;
+        }
+        .owl-carousel .owl-nav .owl-prev {
+            left: -2rem;
+        }
+        .owl-carousel .owl-nav .owl-next {
+            right: -2rem;
+        }
+        .owl-carousel .owl-dots {
+            text-align: center;
+            margin-top: 1rem;
+        }
+        .owl-carousel .owl-dot {
+            width: 0.75rem;
+            height: 0.75rem;
+            background: #d1d5db !important;
+            border-radius: 9999px;
+            margin: 0 0.25rem;
+            transition: all 0.3s ease;
+        }
+        .owl-carousel .owl-dot.active {
+            background: #1a365d !important;
+            width: 1rem;
+        }
+
+        /* Testimonials Carousel Styling */
+        .owl-testimonials {
+            display: block !important;
+            min-height: 300px;
+            position: relative;
+            z-index: 1;
+        }
+        .owl-testimonials .owl-stage-outer {
+            display: block !important;
+            overflow: visible !important;
+        }
+        .owl-testimonials .owl-stage {
+            display: flex !important;
+            align-items: stretch !important;
+            min-height: 250px;
+        }
+        .owl-testimonials .owl-item {
+            opacity: 1 !important;
+            visibility: visible !important;
+            width: 100% !important;
+            min-height: 250px;
+        }
+        .owl-testimonials .card {
+            display: block !important;
+            min-width: 250px !important;
+            opacity: 1 !important;
+            height: auto !important;
+            margin: 0 auto !important;
+            padding: 20px !important;
+        }
+        .owl-testimonials .testimonial-avatar {
+            display: block !important;
+        }
+    </style>
+{% endblock %}
+
+{% block javascripts %}
+    <!-- Dependencies -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/OwlCarousel2/2.3.4/assets/owl.carousel.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/OwlCarousel2/2.3.4/assets/owl.theme.default.min.css">
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/OwlCarousel2/2.3.4/owl.carousel.min.js"></script>
+
+    <script>
+        // Parallax Effect
+        $(window).scroll(function() {
+            const scrollTop = $(window).scrollTop();
+            $('.parallax').css('background-position', 'center ' + (scrollTop * 0.3) + 'px');
+        });
+
+        // Animated Text Reveal
+        document.querySelectorAll('[data-animation]').forEach(element => {
+            const animation = element.getAttribute('data-animation') || 'fadeInUp';
+            const delay = element.getAttribute('data-delay') || '0s';
+            element.style.animationDelay = delay;
+            element.classList.add('animate__animated', `animate__${animation}`);
+        });
+
+        // Live Search
+        function performLiveSearch() {
+            const query = document.getElementById('live-search').value;
+            if (query) window.location.href = `/?q=${encodeURIComponent(query)}`;
+        }
+        document.getElementById('live-search').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') performLiveSearch();
+        });
+
+        // Owl Carousel for Featured and Trending Books
+        $(document).ready(function() {
+            $('.owl-carousel').owlCarousel({
+                items: 4,
+                margin: 20,
+                loop: true,
+                autoplay: true,
+                autoplayTimeout: 5000,
+                nav: true,
+                navText: ['<i class="fas fa-chevron-left"></i>', '<i class="fas fa-chevron-right"></i>'],
+                responsive: {
+                    0: { items: 1 },
+                    600: { items: 2 },
+                    1000: { items: 3 },
+                    1200: { items: 4 }
+                }
+            });
+        });
+
+        // Owl Carousel for Testimonials
+        $(document).ready(function() {
+            const $testimonialsCarousel = $('.owl-testimonials');
+            if ($testimonialsCarousel.length && $testimonialsCarousel.children().length > 0) {
+                $testimonialsCarousel.owlCarousel({
+                    items: 1,
+                    margin: 20,
+                    loop: true,
+                    autoplay: true,
+                    autoplayTimeout: 7000,
+                    dots: true,
+                    animateOut: 'fadeOut',
+                    animateIn: 'fadeIn',
+                    onInitialized: function(event) {
+                        console.log('Testimonials carousel initialized with ' + event.item.count + ' items.');
+                        $testimonialsCarousel.css({
+                            'display': 'block',
+                            'visibility': 'visible'
+                        });
+                        $testimonialsCarousel.find('.owl-item').css({
+                            'display': 'block',
+                            'visibility': 'visible'
+                        });
+                    },
+                    onLoadError: function(event) {
+                        console.error('Failed to load resource: ' + (event.target ? event.target.src : 'Unknown resource'));
+                    },
+                    onTranslate: function(event) {
+                        console.log('Carousel translated to item ' + event.item.index);
+                    }
+                }).on('changed.owl.carousel', function(event) {
+                    console.log('Slide changed to item ' + event.item.index);
+                });
+            } else {
+                console.warn('No testimonials found for carousel. Falling back to static display.');
+                $testimonialsCarousel.hide();
+                $('.testimonials-fallback').removeClass('hidden');
+            }
+        });
+
+        // Add to Cart
+        function addToCart(bookId) {
+            fetch(`/cart/add/${bookId}`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest'
+                }
+            })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        alert('Book added to cart!');
+                        const cartCounter = document.querySelector('.cart-counter');
+                        if (cartCounter) {
+                            let count = parseInt(cartCounter.textContent) || 0;
+                            cartCounter.textContent = count + 1;
+                        }
+                    } else {
+                        alert('Failed to add book to cart.');
+                    }
+                })
+                .catch(error => {
+                    console.error('Error adding to cart:', error);
+                    alert('An error occurred while adding to cart.');
+                });
+        }
+
+        // Newsletter Form Submission
+        document.getElementById('newsletter-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const email = document.getElementById('newsletter-email').value;
+            fetch('/newsletter/subscribe', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest'
+                },
+                body: JSON.stringify({ email })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    document.getElementById('newsletter-success').classList.remove('hidden');
+                    document.getElementById('newsletter-email').value = '';
+                    setTimeout(() => document.getElementById('newsletter-success').classList.add('hidden'), 5000);
+                    const count = parseInt(document.getElementById('subscriber-count').textContent.replace(',', '')) || 0;
+                    document.getElementById('subscriber-count').textContent = (count + 1).toLocaleString();
+                } else {
+                    alert('Subscription failed. Please try again.');
+                }
+            })
+            .catch(error => {
+                console.error('Error subscribing:', error);
+                alert('An error occurred. Please try again.');
+            });
+        });
+
+        document.querySelectorAll('.accordion-toggle').forEach(button => {
+            button.addEventListener('click', () => {
+                const content = button.nextElementSibling;
+                content.classList.toggle('hidden');
+                button.classList.toggle('active');
+                button.querySelector('i').classList.toggle('rotate-180');
+            });
+        });
+    </script>
+{% endblock %}

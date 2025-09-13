@@ -1,0 +1,238 @@
+{% extends 'admin_base.html.twig' %}
+
+{% block title %}Admin - Books - Book Haven{% endblock %}
+
+{% block admin_content %}
+    <h1 class="text-4xl font-playfair font-bold text-blue-900 mb-8 animate__animated animate__fadeInDown">Books Management</h1>
+
+    <!-- Mini Dashboard Widget -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
+        <div class="card glass-card p-6 rounded-2xl shadow-xl transform hover:scale-105 transition-all duration-300">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-sm font-roboto text-gray-600">Total Books</p>
+                    <h3 class="text-2xl font-playfair font-bold text-blue-900">{{ totalBooks }}</h3>
+                </div>
+                <i class="fa-solid fa-book text-3xl text-gold-500 animate__animated animate__pulse animate__infinite"></i>
+            </div>
+        </div>
+        <div class="card glass-card p-6 rounded-2xl shadow-xl transform hover:scale-105 transition-all duration-300">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-sm font-roboto text-gray-600">Average Price</p>
+                    <h3 class="text-2xl font-playfair font-bold text-blue-900">{{ averagePrice }} €</h3>
+                </div>
+                <i class="fa-solid fa-euro-sign text-3xl text-gold-500 animate__animated animate__pulse animate__infinite"></i>
+            </div>
+        </div>
+        <div class="card glass-card p-6 rounded-2xl shadow-xl transform hover:scale-105 transition-all duration-300">
+            <a href="{{ path('admin_books_create') }}" class="btn-primary px-4 py-3 text-sm font-roboto font-medium w-full text-center">Add New Book</a>
+        </div>
+    </div>
+
+    <!-- DataTable -->
+    <div class="glass-card rounded-2xl shadow-xl overflow-hidden animate__animated animate__fadeIn">
+        <table id="booksTable" class="min-w-full text-gray-800">
+            <thead>
+                <tr class="bg-gradient-to-r from-blue-900 to-blue-700 text-white">
+                    <th class="py-4 px-6 text-left font-roboto font-medium">ID</th>
+                    <th class="py-4 px-6 text-left font-roboto font-medium">Title</th>
+                    <th class="py-4 px-6 text-left font-roboto font-medium">ISBN</th>
+                    <th class="py-4 px-6 text-left font-roboto font-medium">Author</th>
+                    <th class="py-4 px-6 text-left font-roboto font-medium">Price (€)</th>
+                    <th class="py-4 px-6 text-left font-roboto font-medium">Category</th>
+                    <th class="py-4 px-6 text-left font-roboto font-medium">quantity</th>
+                    <th class="py-4 px-6 text-left font-roboto font-medium">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for book in books %}
+                    <tr class="border-b border-gray-200 hover:bg-gray-100 transition-all duration-300">
+                        <td class="py-4 px-6 font-roboto">{{ book.id }}</td>
+                        <td class="py-4 px-6 font-roboto">{{ book.title }}</td>
+                        <td class="py-4 px-6 font-roboto">{{ book.isbn }}</td>
+                        <td class="py-4 px-6 font-roboto">{{ book.author }}</td>
+                        <td class="py-4 px-6 font-roboto">{{ book.price|number_format(2) }}</td>
+                        <td class="py-4 px-6 font-roboto">{{ book.category ? book.category.label : 'N/A' }}</td>
+                        <td class="py-4 px-6 font-roboto">
+                            {% if book.quantity is not null %}
+                                {{ book.quantity }}
+                            {% else %}
+                                <span class="text-red-500">Out of Stock</span>
+                            {% endif %}
+                        </td>
+                        <td class="py-4 px-6 font-roboto relative">
+                            <button class="text-blue-900 hover:text-gold-500 focus:outline-none dropdown-toggle" data-id="{{ book.id }}">
+                                <i class="fa-solid fa-ellipsis-vertical text-lg"></i>
+                            </button>
+                            <div id="dropdown-{{ book.id }}" class="dropdown-menu absolute right-6 top-10 bg-white glass-card rounded-lg shadow-xl p-3 w-40 hidden z-50">
+                                <a href="{{ path('admin_books_show', {'id': book.id}) }}" class="block px-4 py-2 text-blue-900 hover:bg-blue-50 hover:text-gold-500 font-roboto transition duration-200 flex items-center">
+                                    <i class="fa-solid fa-eye mr-2"></i> View
+                                </a>
+                                <a href="{{ path('admin_books_edit', {'id': book.id}) }}" class="block px-4 py-2 text-blue-900 hover:bg-blue-50 hover:text-gold-500 font-roboto transition duration-200 flex items-center">
+                                    <i class="fa-solid fa-edit mr-2"></i> Edit
+                                </a>
+                                <form action="{{ path('admin_books_delete', {'id': book.id}) }}" method="post" onsubmit="return confirm('Are you sure?');" style="display:inline;">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ book.id) }}">
+                                    <button type="submit" class="block w-full text-left px-4 py-2 text-red-600 hover:bg-red-50 hover:text-red-800 font-roboto transition duration-200 flex items-center">
+                                        <i class="fa-solid fa-trash mr-2"></i> Delete
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.datatables.net/1.11.5/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/1.11.5/js/dataTables.bootstrap5.min.js"></script>
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.11.5/css/dataTables.bootstrap5.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/js/all.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css">
+
+    <script>
+        $(document).ready(function() {
+            // Initialize DataTable with 20 entries per page
+            $('#booksTable').DataTable({
+                pageLength: 20, // Display 20 books per page
+                lengthMenu: [10, 20, 50, 100], // Options for entries per page
+                paging: true,
+                searching: true,
+                ordering: true,
+                info: true,
+                language: {
+                    search: '',
+                    searchPlaceholder: 'Search books by title, author, or ISBN...',
+                    lengthMenu: 'Show _MENU_ entries',
+                    info: 'Showing _START_ to _END_ of _TOTAL_ books',
+                    paginate: {
+                        previous: '<i class="fa-solid fa-chevron-left"></i>',
+                        next: '<i class="fa-solid fa-chevron-right"></i>'
+                    }
+                },
+                dom: '<"flex justify-between items-center mb-4 px-6 pt-4"lf>rt<"flex justify-between items-center my-4 px-6 pb-4"ip>',
+                responsive: true,
+                columnDefs: [
+                    { orderable: false, targets: 7 } // Disable sorting on Actions column (now the 8th column)
+                ]
+            });
+
+            // Dropdown toggle
+            $(document).on('click', '.dropdown-toggle', function(e) {
+                e.preventDefault();
+                const dropdownId = $(this).data('id');
+                const dropdownMenu = $('#dropdown-' + dropdownId);
+                
+                // Close all other dropdowns
+                $('.dropdown-menu').not(dropdownMenu).addClass('hidden');
+                
+                // Toggle the clicked dropdown
+                dropdownMenu.toggleClass('hidden');
+            });
+
+            // Close dropdown when clicking outside
+            $(document).on('click', function(e) {
+                if (!$(e.target).closest('.dropdown-toggle').length && !$(e.target).closest('.dropdown-menu').length) {
+                    $('.dropdown-menu').addClass('hidden');
+                }
+            });
+        });
+    </script>
+
+    <style>
+        /* Glassmorphism Effect */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 1rem;
+        }
+
+        /* Card Hover Effects */
+        .card {
+            transition: all 0.3s ease;
+        }
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+        }
+
+        /* Button Styling */
+        .btn-primary {
+            background: linear-gradient(90deg, #1a365d 0%, #2a4365 100%);
+            color: white;
+            border-radius: 0.75rem;
+            transition: all 0.3s ease;
+            padding: 0.75rem 1.5rem;
+        }
+        .btn-primary:hover {
+            background: linear-gradient(90deg, #f0c14b 0%, #e5b02e 100%);
+            color: #1a365d;
+        }
+
+        /* DataTable Customizations */
+        #booksTable thead tr {
+            background: linear-gradient(90deg, #1a365d 0%, #2a4365 100%);
+        }
+        #booksTable th, #booksTable td {
+            padding: 1rem 1.5rem;
+        }
+        #booksTable tbody tr:hover {
+            background: rgba(240, 193, 75, 0.1);
+        }
+        .dataTables_wrapper .dataTables_length select,
+        .dataTables_wrapper .dataTables_filter input {
+            border: 1px solid #e5e7eb;
+            border-radius: 0.75rem;
+            padding: 0.5rem 1rem;
+            font-family: 'Roboto', sans-serif;
+            color: #374151;
+            transition: all 0.3s ease;
+        }
+        .dataTables_wrapper .dataTables_filter input {
+            width: 250px;
+            padding-left: 2.5rem;
+            background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="gray" viewBox="0 0 16 16"><path d="M11.742 10.344a6.5 6.5 0 1 1 1.397-1.398l3.87 3.87a1 1 0 0 1-1.414 1.414l-3.853-3.856zM6.5 12a5.5 5.5 0 1 0 0-11 5.5 5.5 0 0 0 0 11z"/></svg>') no-repeat 1rem center;
+            background-size: 1rem;
+        }
+        .dataTables_wrapper .dataTables_filter input:focus {
+            border-color: #f0c14b;
+            box-shadow: 0 0 0 3px rgba(240, 193, 75, 0.2);
+        }
+        .dataTables_wrapper .dataTables_paginate .paginate_button {
+            border: none;
+            border-radius: 0.5rem;
+            padding: 0.5rem 1rem;
+            margin: 0 0.25rem;
+            color: #1a365d;
+            transition: all 0.3s ease;
+            background: rgba(255, 255, 255, 0.8);
+        }
+        .dataTables_wrapper .dataTables_paginate .paginate_button:hover {
+            background: #f0c14b;
+            color: white;
+        }
+        .dataTables_wrapper .dataTables_paginate .paginate_button.current {
+            background: #1a365d;
+            color: white;
+        }
+
+        /* Dropdown Menu Styling */
+        .dropdown-menu {
+            z-index: 1000;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        .dropdown-menu a, .dropdown-menu button {
+            display: flex;
+            align-items: center;
+            width: 100;
+            text-align: left;
+            transition: all 0.3s ease;
+        }
+    </style>
+{% endblock %}

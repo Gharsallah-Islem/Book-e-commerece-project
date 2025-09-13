@@ -1,0 +1,74 @@
+# config/routes.yaml
+index:
+    path: /
+    controller: App\Controller\DefaultController::index
+
+admin_dashboard:
+    path: /admin
+    controller: App\Controller\AdminController::dashboard
+    methods: [GET]
+
+admin_books:
+    path: /admin/books
+    controller: App\Controller\AdminController::books
+    methods: [GET]
+
+admin_books_create:
+    path: /admin/books/new
+    controller: App\Controller\AdminController::createBook
+    methods: [GET, POST]
+
+admin_books_show:
+    path: /admin/books/{id}
+    controller: App\Controller\AdminController::showBook
+    methods: [GET]
+
+admin_books_edit:
+    path: /admin/books/{id}/edit
+    controller: App\Controller\AdminController::editBook
+    methods: [GET, POST]
+
+admin_books_delete:
+    path: /admin/books/{id}/delete
+    controller: App\Controller\AdminController::deleteBook
+    methods: [POST]
+
+admin_categories:
+    path: /admin/categories
+    controller: App\Controller\AdminController::categories
+    methods: [GET]
+
+admin_categories_create:
+    path: /admin/categories/new
+    controller: App\Controller\AdminController::createCategory
+    methods: [GET, POST]
+
+admin_categories_edit:
+    path: /admin/categories/{id}/edit
+    controller: App\Controller\AdminController::editCategory
+    methods: [GET, POST]
+
+admin_categories_delete:
+    path: /admin/categories/{id}/delete
+    controller: App\Controller\AdminController::deleteCategory
+    methods: [POST]
+
+admin_purchases:
+    path: /admin/purchases
+    controller: App\Controller\AdminController::purchases
+    methods: [GET]
+
+admin_users:
+    path: /admin/users
+    controller: App\Controller\AdminController::users
+    methods: [GET]
+
+admin_users_edit:
+    path: /admin/users/{id}/edit
+    controller: App\Controller\AdminController::editUser
+    methods: [GET, POST]
+
+admin_users_delete:
+    path: /admin/users/{id}/delete
+    controller: App\Controller\AdminController::deleteUser
+    methods: [POST]

@@ -1,0 +1,22 @@
+{% extends 'admin_base.html.twig' %}
+
+{% block title %}Admin - Category Details - Book Haven{% endblock %}
+
+{% block admin_content %}
+    <h1 class="text-4xl font-playfair font-bold text-blue-900 mb-8 animate__animated animate__fadeInDown">Category Details</h1>
+
+    <div class="glass-card p-8 rounded-2xl shadow-xl animate__animated animate__fadeIn">
+        <div class="space-y-6 font-roboto text-gray-800">
+            <p><strong class="text-blue-900 font-semibold">ID:</strong> {{ category.id }}</p>
+            <p><strong class="text-blue-900 font-semibold">Label:</strong> {{ category.label }}</p>
+            <p><strong class="text-blue-900 font-semibold">Slug:</strong> {{ category.slug }}</p>
+            <p><strong class="text-blue-900 font-semibold">Description:</strong> {{ category.description }}</p>
+            <p><strong class="text-blue-900 font-semibold">Number of Books:</strong> {{ category.books|length }}</p>
+        </div>
+    </div>
+
+    <div class="mt-6 flex space-x-4">
+        <a href="{{ path('admin_categories_edit', {'id': category.id}) }}" class="btn-primary px-6 py-3 font-roboto text-lg transform hover:scale-105 transition duration-300">Edit Category</a>
+        <a href="{{ path('admin_categories') }}" class="btn-primary px-6 py-3 font-roboto text-lg transform hover:scale-105 transition duration-300">Back to List</a>
+    </div>
+{% endblock %}

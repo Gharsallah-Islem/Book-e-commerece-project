@@ -1,0 +1,29 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Set New Password - Book Ecommerce{% endblock %}
+
+{% block body %}
+    <div class="min-h-screen flex items-center justify-center px-4 py-8 bg-gray-900">
+        <div class="glass rounded-xl p-8 max-w-md w-full animate__animated animate__fadeIn">
+            <h1 class="text-3xl font-bold text-white text-center mb-6">Set New Password</h1>
+
+            {% for flash_error in app.flashes('reset_password_error') %}
+                <div class="bg-red-500 text-white p-4 rounded mb-4">{{ flash_error }}</div>
+            {% endfor %}
+            {% for flash_success in app.flashes('success') %}
+                <div class="bg-green-500 text-white p-4 rounded mb-4">{{ flash_success }}</div>
+            {% endfor %}
+
+            {{ form_start(resetForm, {'attr': {'class': 'space-y-4'}}) }}
+            <div>
+                {{ form_label(resetForm.plainPassword, 'New Password', {'label_attr': {'class': 'text-white block mb-1'}}) }}
+                {{ form_widget(resetForm.plainPassword, {'attr': {'class': 'w-full p-3 rounded bg-gray-800 text-white border border-gray-600 input-focus'}}) }}
+                {{ form_errors(resetForm.plainPassword) }}
+            </div>
+            <button type="submit" class="w-full bg-gradient-to-r from-cyan-500 to-blue-500 text-white p-3 rounded btn-modern">Reset Password</button>
+            {{ form_end(resetForm) }}
+
+            <a href="{{ path('app_login') }}" class="inline-block mt-4 text-cyan-300 hover:underline">Back to Login</a>
+        </div>
+    </div>
+{% endblock %}

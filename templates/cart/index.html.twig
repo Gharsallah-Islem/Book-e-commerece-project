@@ -1,0 +1,241 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Cart - Book Haven{% endblock %}
+
+{% block body %}
+
+    <div class="min-h-screen bg-gray-50 flex items-start justify-center px-4 py-12">
+        <div class="w-full max-w-6xl">
+            <h1 class="text-3xl md:text-4xl font-playfair font-bold text-purple-900 mb-8">Your Shopping Cart</h1>
+
+            {% for flash_error in app.flashes('error') %}
+                <div class="bg-red-100 border-l-4 border-red-500 text-red-700 p-4 rounded mb-6">
+                    {{ flash_error }}
+                </div>
+            {% endfor %}
+            {% for flash_success in app.flashes('success') %}
+                <div class="bg-purple-100 border-l-4 border-purple-500 text-purple-700 p-4 rounded mb-6">
+                    {{ flash_success }}
+                </div>
+            {% endfor %}
+
+            {% if cart|length > 0 %}
+                <div class="grid grid-cols-1 lg:grid-cols-4 gap-8">
+                    <!-- Cart Items -->
+                    <div class="lg:col-span-3">
+                        <div class="bg-white border border-gray-200 rounded-lg shadow-sm">
+                            {% for bookId, item in cart %}
+                                <div class="flex flex-col sm:flex-row items-start sm:items-center p-6 border-b border-gray-200 last:border-b-0">
+                                    <div class="w-24 h-32 sm:w-32 sm:h-40 bg-gray-100 rounded-lg overflow-hidden flex items-center justify-center shrink-0 mb-4 sm:mb-0 sm:mr-6 shadow-sm">
+                                        {% if item.book.image %}
+                                            <img src="{{ item.book.image|default('https://placehold.co/200x300/1a365d/ffffff?text=Book') }}" alt="{{ item.book.title }}" class="w-full h-full object-cover transition-transform duration-300 hover:scale-105">
+                                        {% else %}
+                                            <div class="text-center p-2">
+                                                <svg class="w-8 h-8 mx-auto text-gray-400 mb-2" fill="currentColor" viewBox="0 0 20 20">
+                                                    <path fill-rule="evenodd" d="M4 3a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V5a2 2 0 00-2-2H4zm12 12H4l4-8 3 6 2-4 3 6z" clip-rule="evenodd" />
+                                                </svg>
+                                                <span class="text-gray-400 font-inter text-xs">No Image</span>
+                                            </div>
+                                        {% endif %}
+                                    </div>
+                                    <div class="flex-1">
+                                        <a href="{{ path('app_book_details', {'id': item.book.id}) }}" class="block group">
+                                            <h2 class="text-lg font-inter font-semibold text-purple-900 group-hover:text-purple-700 transition-colors">{{ item.book.title }}</h2>
+                                            <p class="text-sm text-gray-600 font-inter">by {{ item.book.author }}</p>
+                                            {% if item.book.category %}
+                                                <p class="text-xs text-purple-600 font-inter mt-1">{{ item.book.category.label }}</p>
+                                            {% endif %}
+                                        </a>
+                                        <p class="text-md text-indigo-600 font-inter font-medium mt-2">${{ item.unitPrice|number_format(2) }}</p>
+                                        <div class="mt-3 flex items-center space-x-4">
+                                            <div class="flex items-center space-x-2">
+                                                {% if updateForms[bookId] is defined %}
+                                                    {{ form_start(updateForms[bookId], {'action': path('app_cart_update', {'id': bookId}), 'method': 'POST'}) }}
+                                                        {{ form_widget(updateForms[bookId].quantity, {'attr': {'class': 'w-16 p-2 border border-gray-300 rounded-lg text-gray-900 font-inter focus:ring-2 focus:ring-purple-500 quantity-input', 'min': '1', 'data-book-id': bookId}}) }}
+                                                        <button type="submit" class="bg-purple-600 text-white px-4 py-2 rounded-lg hover:bg-purple-700 transition-all duration-300 font-inter text-sm">Update</button>
+                                                    {{ form_end(updateForms[bookId]) }}
+                                                {% endif %}
+                                            </div>
+                                            <form action="{{ path('app_cart_remove', {'id': item.book.id}) }}" method="post" class="inline">
+                                                <input type="hidden" name="_method" value="POST">
+                                                <input type="hidden" name="_token" value="{{ csrf_token('remove' ~ item.book.id) }}">
+                                                <button type="submit" class="text-red-600 hover:text-red-700 font-inter text-sm transition-colors">Remove</button>
+                                            </form>
+                                        </div>
+                                    </div>
+                                    <div class="text-right mt-4 sm:mt-0">
+                                        <p class="text-md font-inter font-medium text-gray-900">Subtotal: ${{ (item.unitPrice * item.quantity)|number_format(2) }}</p>
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <!-- Summary Section -->
+                    <div class="lg:col-span-1">
+                        <div class="sticky top-12 bg-white border border-gray-200 rounded-lg shadow-sm p-6">
+                            <h2 class="text-lg font-inter font-semibold text-purple-900 mb-4">Order Summary</h2>
+                            <div class="flex justify-between text-gray-700 font-inter mb-2">
+                                <span>Subtotal</span>
+                                <span>${{ total|number_format(2) }}</span>
+                            </div>
+                            <div class="flex justify-between text-gray-700 font-inter mb-4">
+                                <span>Shipping</span>
+                                <span class="text-purple-600">Free</span>
+                            </div>
+                            <div class="border-t border-gray-200 pt-4 flex justify-between text-gray-900 font-inter font-semibold">
+                                <span>Total</span>
+                                <span>${{ total|number_format(2) }} USD</span>
+                            </div>
+                            <a href="{{ path('app_checkout') }}" class="block w-full mt-6 bg-purple-600 text-white text-center py-3 rounded-lg font-inter font-semibold hover:bg-purple-700 transition-all duration-300">Proceed to Checkout</a>
+                            <a href="{{ path('app_book_catalog') }}" class="block w-full mt-3 text-purple-600 text-center font-inter text-sm hover:text-purple-700 transition-colors">Continue Shopping</a>
+                        </div>
+                    </div>
+                </div>
+            {% else %}
+                <div class="text-center py-16 bg-white border border-gray-200 rounded-lg shadow-sm">
+                    <p class="text-2xl text-purple-900 font-inter font-medium">Your Cart is Empty</p>
+                    <p class="text-gray-600 font-inter mt-2">Explore our collection and add some books to your cart!</p>
+                    <a href="{{ path('app_book_catalog') }}" class="inline-block mt-6 bg-purple-600 text-white px-6 py-3 rounded-lg font-inter font-semibold hover:bg-purple-700 transition-all duration-300">Browse Books</a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&family=Inter:wght@400;500;600;700&display=swap');
+        .font-playfair {
+            font-family: 'Playfair Display', serif;
+        }
+        .font-inter {
+            font-family: 'Inter', sans-serif;
+        }
+        .bg-white {
+            background-color: #ffffff;
+        }
+        .bg-gray-50 {
+            background-color: #f9fafb;
+        }
+        .bg-gray-100 {
+            background-color: #f3f4f6;
+        }
+        .border-gray-200 {
+            border-color: #e5e7eb;
+        }
+        .text-gray-600 {
+            color: #4b5563;
+        }
+        .text-gray-700 {
+            color: #374151;
+        }
+        .text-gray-900 {
+            color: #111827;
+        }
+        .text-purple-600 {
+            color: #7c3aed;
+        }
+        .text-purple-700 {
+            color: #6d28d9;
+        }
+        .text-purple-900 {
+            color: #4c1d95;
+        }
+        .bg-purple-600 {
+            background-color: #7c3aed;
+        }
+        .bg-purple-700 {
+            background-color: #6d28d9;
+        }
+        .text-red-600 {
+            color: #dc2626;
+        }
+        .text-red-700 {
+            color: #b91c1c;
+        }
+        .border-red-500 {
+            border-color: #ef4444;
+        }
+        .bg-red-100 {
+            background-color: #fee2e2;
+        }
+        .text-red-700 {
+            color: #b91c1c;
+        }
+        .border-purple-500 {
+            border-color: #a855f7;
+        }
+        .bg-purple-100 {
+            background-color: #ede9fe;
+        }
+        .text-purple-700 {
+            color: #6d28d9;
+        }
+        .transition-all {
+            transition: all 0.3s ease;
+        }
+        .shadow-sm {
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1), 0 1px 2px rgba(0, 0, 0, 0.06);
+        }
+        .rounded-lg {
+            border-radius: 0.5rem;
+        }
+        @media (max-width: 640px) {
+            h1 {
+                font-size: 1.875rem;
+            }
+            .text-2xl {
+                font-size: 1.5rem;
+            }
+            .p-6 {
+                padding: 1rem;
+            }
+            .w-32 {
+                width: 5rem;
+            }
+            .h-40 {
+                height: 7rem;
+            }
+            .text-lg {
+                font-size: 1rem;
+            }
+            .text-md {
+                font-size: 0.875rem;
+            }
+            .text-sm {
+                font-size: 0.75rem;
+            }
+            .text-xs {
+                font-size: 0.65rem;
+            }
+        }
+    </style>
+
+    {% block javascripts %}
+        <script>
+            document.addEventListener('DOMContentLoaded', () => {
+                // Input Validation and Focus Animation
+                const inputs = document.querySelectorAll('.quantity-input');
+                inputs.forEach(input => {
+                    input.addEventListener('focus', () => {
+                        input.classList.add('ring-2', 'ring-purple-500', 'ring-offset-2', 'ring-offset-white');
+                    });
+                    input.addEventListener('blur', () => {
+                        input.classList.remove('ring-2', 'ring-purple-500', 'ring-offset-2', 'ring-offset-white');
+                        const value = parseInt(input.value);
+                        if (isNaN(value) || value < 1) {
+                            input.value = 1; // Reset to 1 if invalid
+                            alert('Please enter a valid quantity (minimum 1).');
+                        }
+                    });
+                    input.addEventListener('change', () => {
+                        const value = parseInt(input.value);
+                        if (isNaN(value) || value < 1) {
+                            input.value = 1;
+                            alert('Please enter a valid quantity (minimum 1).');
+                        }
+                    });
+                });
+            });
+        </script>
+    {% endblock %}
+{% endblock %}

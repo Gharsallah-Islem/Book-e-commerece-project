@@ -1,0 +1,29 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Password Reset Email Sent - Book Ecommerce{% endblock %}
+
+{% block body %}
+    <div class="min-h-screen flex items-center justify-center px-4 py-8 bg-gray-900">
+        <div class="glass rounded-xl p-8 max-w-md w-full animate__animated animate__fadeIn">
+            <h1 class="text-3xl font-bold text-white text-center mb-6">Check Your Email</h1>
+
+            {% for flash_error in app.flashes('reset_password_error') %}
+                <div class="bg-red-500 text-white p-4 rounded mb-4">{{ flash_error }}</div>
+            {% endfor %}
+            {% for flash_success in app.flashes('success') %}
+                <div class="bg-green-500 text-white p-4 rounded mb-4">{{ flash_success }}</div>
+            {% endfor %}
+
+            <p class="text-white mb-4">
+                If an account matching your email exists, an email was just sent with a link to reset your password.
+                This link will expire in {{ resetToken.expirationMessageKey|trans(resetToken.expirationMessageData, 'ResetPasswordBundle') }}.
+            </p>
+            <p class="text-white">
+                If you don't receive an email, please check your spam folder or
+                <a href="{{ path('app_forgot_password_request') }}" class="text-cyan-300 hover:underline">try again</a>.
+            </p>
+
+            <a href="{{ path('app_login') }}" class="inline-block mt-4 text-cyan-300 hover:underline">Back to Login</a>
+        </div>
+    </div>
+{% endblock %}

@@ -1,0 +1,7 @@
+{{ form_start(form, {'attr': {'class': 'space-y-6'}}) }}
+    <div class="grid grid-cols-1 gap-8">
+        {{ form_row(form.label) }}
+        {{ form_row(form.description) }}
+    </div>
+    <button type="submit" class="btn-primary px-6 py-3 mt-6 font-roboto text-lg transform hover:scale-105 transition duration-300">{{ button_label|default('Save') }}</button>
+{{ form_end(form) }}

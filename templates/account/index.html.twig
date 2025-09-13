@@ -1,0 +1,151 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Your Account - Book Haven{% endblock %}
+
+{% block body %}
+    <div class="min-h-screen bg-gradient-to-br from-gray-100 via-blue-50 to-white">
+        <div class="container mx-auto px-4 py-12">
+            <!-- Header -->
+            <h1 class="text-5xl font-playfair font-extrabold text-blue-900 mb-10 text-center animate__animated animate__fadeInDown">
+                Your Book Haven Account
+            </h1>
+
+            <!-- Account Options Card -->
+            <div class="glass-card backdrop-blur-xl bg-white/20 border border-white/30 rounded-2xl p-8 mb-8 shadow-2xl animate__animated animate__fadeInUp transform transition-all hover:shadow-blue-500/30">
+                <h2 class="text-3xl font-playfair font-bold text-blue-900 mb-6">Account Options</h2>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <a href="{{ path('app_change_password') }}" class="btn btn-primary text-center py-3 rounded-xl text-white font-roboto font-medium hover:scale-105 transition-transform duration-300">
+                        Change Password
+                    </a>
+                    <a href="{{ path('app_logout') }}" class="btn bg-red-600 text-center py-3 rounded-xl text-white font-roboto font-medium hover:scale-105 transition-transform duration-300">
+                        Logout
+                    </a>
+                </div>
+            </div>
+
+            <!-- Purchase History Card -->
+            <div class="glass-card backdrop-blur-xl bg-white/20 border border-white/30 rounded-2xl p-8 shadow-2xl animate__animated animate__fadeInUp transform transition-all hover:shadow-blue-500/30">
+                <h2 class="text-3xl font-playfair font-bold text-blue-900 mb-6">Purchase History</h2>
+                {% if orders|length > 0 %}
+                    <div class="overflow-x-auto">
+                        <table class="w-full table-auto text-left">
+                            <thead>
+                                <tr class="bg-blue-100/50 text-blue-900 font-roboto font-semibold">
+                                    <th class="px-6 py-4 rounded-tl-xl">Order #</th>
+                                    <th class="px-6 py-4">Date</th>
+                                    <th class="px-6 py-4">Total</th>
+                                    <th class="px-6 py-4">Status</th>
+                                    <th class="px-6 py-4 rounded-tr-xl">Details</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for order in orders %}
+                                    <tr class="border-b border-white/20 bg-white/10 hover:bg-white/20 transition-colors duration-300">
+                                        <td class="px-6 py-4">{{ order.id }}</td>
+                                        <td class="px-6 py-4">{{ order.createdAt|date('F j, Y, g:i a') }}</td>
+                                        <td class="px-6 py-4">${{ order.total|number_format(2) }}</td>
+                                        <td class="px-6 py-4">
+                                            <span class="inline-block px-3 py-1 rounded-full text-sm font-roboto {% if order.status == 'completed' %}bg-green-500/20 text-green-800{% elseif order.status == 'pending' %}bg-yellow-500/20 text-yellow-800{% else %}bg-red-500/20 text-red-800{% endif %}">
+                                                {{ order.status|capitalize }}
+                                            </span>
+                                        </td>
+                                        <td class="px-6 py-4">
+                                            <button class="text-blue-600 hover:text-blue-800 font-roboto toggle-details" data-order-id="{{ order.id }}">
+                                                <i class="fas fa-chevron-down"></i>
+                                            </button>
+                                        </td>
+                                    </tr>
+                                    <!-- Order Details (Hidden by Default) -->
+                                    <tr class="details-row hidden" id="details-{{ order.id }}">
+                                        <td colspan="5" class="px-6 py-4 bg-white/5">
+                                            <div class="p-4 rounded-lg bg-white/10">
+                                                <h3 class="text-lg font-roboto font-semibold text-blue-900 mb-2">Order Details</h3>
+                                                <table class="w-full">
+                                                    <thead>
+                                                        <tr class="text-blue-900 font-roboto">
+                                                            <th class="py-2 text-left">Book</th>
+                                                            <th class="py-2 text-left">Quantity</th>
+                                                            <th class="py-2 text-left">Unit Price</th>
+                                                            <th class="py2 text-left">Total</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                        {% for item in order.orderItems %}
+                                                            <tr>
+                                                                <td class="py-2">{{ item.book.title }}</td>
+                                                                <td class="py-2">{{ item.quantity }}</td>
+                                                                <td class="py-2">${{ item.unitPrice|number_format(2) }}</td>
+                                                                <td class="py-2">${{ (item.unitPrice * item.quantity)|number_format(2) }}</td>
+                                                            </tr>
+                                                        {% endfor %}
+                                                    </tbody>
+                                                </table>
+                                                {% if order.shippingAddress %}
+                                                    <p class="mt-4 text-blue-900 font-roboto"><strong>Shipping Address:</strong> {{ order.shippingAddress }}</p>
+                                                {% endif %}
+                                                {% if order.paymentMethod %}
+                                                    <p class="mt-2 text-blue-900 font-roboto"><strong>Payment Method:</strong> {{ order.paymentMethod|capitalize }}</p>
+                                                {% endif %}
+                                            </div>
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="text-center py-8">
+                        <p class="text-gray-600 font-roboto text-lg">You haven't made any purchases yet.</p>
+                        <a href="{{ path('app_catalog') }}" class="btn btn-primary mt-4 inline-block">Browse Books</a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Inline Styles -->
+    <style>
+        .glass-card {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(25px);
+            -webkit-backdrop-filter: blur(25px);
+            transition: all 0.5s ease;
+        }
+        .glass-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(26, 54, 93, 0.2);
+        }
+        .btn-primary {
+            background: linear-gradient(90deg, #1a365d, #2a4365);
+        }
+        .btn-primary:hover {
+            background: linear-gradient(90deg, #2a4365, #3a506b);
+        }
+        .details-row {
+            transition: all 0.3s ease;
+        }
+        .toggle-details i {
+            transition: transform 0.3s ease;
+        }
+        .toggle-details.active i {
+            transform: rotate(180deg);
+        }
+    </style>
+{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const toggleButtons = document.querySelectorAll('.toggle-details');
+            toggleButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    const orderId = button.getAttribute('data-order-id');
+                    const detailsRow = document.getElementById(`details-${orderId}`);
+                    detailsRow.classList.toggle('hidden');
+                    button.classList.toggle('active');
+                });
+            });
+        });
+    </script>
+{% endblock %}

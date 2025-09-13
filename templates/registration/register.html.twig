@@ -1,0 +1,369 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Register - Book Haven{% endblock %}
+
+{% block body %}
+    <div class="min-h-screen flex items-center justify-center px-4 relative overflow-hidden bg-gradient-to-br from-gray-900 via-indigo-950 to-purple-900">
+        <!-- Particle Background -->
+        <canvas id="bgCanvas" class="absolute inset-0 z-0 opacity-30 pointer-events-none"></canvas>
+
+        <!-- 3D Floating Books Background -->
+        <canvas id="threeCanvas" class="absolute inset-0 z-5 opacity-40 pointer-events-none"></canvas>
+
+        <!-- Pulsating Logo -->
+        <div class="absolute top-8 left-8 z-20 animate-pulse-slow">
+            <a href="/" class="text-5xl font-playfair font-extrabold text-white bg-gradient-to-r from-indigo-400 to-cyan-300 bg-clip-text text-transparent tracking-wider hover:scale-105 transition-transform duration-300">Book Haven</a>
+        </div>
+
+        <!-- Register Card -->
+        <div class="relative z-10 glass-card rounded-3xl p-10 max-w-md w-full backdrop-blur-2xl bg-white/15 border border-white/30 shadow-2xl transform transition-all duration-700 hover:shadow-indigo-500/30 animate__animated animate__zoomIn">
+            <h1 class="text-4xl md:text-5xl font-playfair font-extrabold text-white text-center mb-8 bg-gradient-to-r from-indigo-400 to-cyan-300 bg-clip-text text-transparent tracking-wider">Join the Book Universe</h1>
+
+            {{ form_start(registrationForm, {'attr': {'class': 'space-y-6', 'id': 'registerForm'}}) }}
+            <!-- Email Input -->
+            <div class="relative">
+                <label for="{{ registrationForm.email.vars.id }}" class="text-white block mb-2 font-medium font-inter text-sm">Email Address</label>
+                <div class="relative">
+                    {{ form_widget(registrationForm.email, {'attr': {'class': 'w-full p-4 rounded-xl bg-gray-800/50 border border-white/30 text-white focus:outline-none focus:ring-2 focus:ring-indigo-400 focus:border-transparent shadow-lg transition-all duration-300 font-inter placeholder-gray-400'}}) }}
+                </div>
+                {% if registrationForm.email.vars.errors|length > 0 %}
+                    <div class="text-red-500 text-sm mt-1 animate__animated animate__fadeIn">{{ form_errors(registrationForm.email) }}</div>
+                {% endif %}
+            </div>
+
+            <!-- Password Input -->
+            <div class="relative">
+                <label for="{{ registrationForm.plainPassword.vars.id }}" class="text-white block mb-2 font-medium font-inter text-sm">Password</label>
+                <div class="relative">
+                    {{ form_widget(registrationForm.plainPassword, {'attr': {'class': 'w-full p-4 rounded-xl bg-gray-800/50 border border-white/30 text-white focus:outline-none focus:ring-2 focus:ring-indigo-400 focus:border-transparent shadow-lg transition-all duration-300 font-inter placeholder-gray-400'}}) }}
+                </div>
+                {% if registrationForm.plainPassword.vars.errors|length > 0 %}
+                    <div class="text-red-500 text-sm mt-1 animate__animated animate__fadeIn">{{ form_errors(registrationForm.plainPassword) }}</div>
+                {% endif %}
+            </div>
+
+            <!-- Agree to Terms -->
+            <div class="flex items-center">
+                {{ form_widget(registrationForm.agreeTerms, {'attr': {'class': 'mr-2 w-5 h-5 text-cyan-500 focus:ring-cyan-400 focus:ring-2 rounded'}}) }}
+                <label for="{{ registrationForm.agreeTerms.vars.id }}" class="text-white font-medium font-inter text-sm">I agree to the <a href="#" class="text-cyan-300 hover:text-cyan-200 transition-colors duration-300">Terms of Service</a></label>
+                {% if registrationForm.agreeTerms.vars.errors|length > 0 %}
+                    <div class="text-red-500 text-sm mt-1 animate__animated animate__fadeIn">{{ form_errors(registrationForm.agreeTerms) }}</div>
+                {% endif %}
+            </div>
+
+            <!-- Submit Button with Progress Indicator -->
+            <button type="submit" class="w-full bg-gradient-to-r from-indigo-600 to-cyan-500 text-white p-4 rounded-xl font-semibold font-inter text-base hover:from-indigo-700 hover:to-cyan-600 focus:outline-none focus:ring-2 focus:ring-indigo-400 focus:ring-offset-2 focus:ring-offset-gray-900 transition-all duration-300 shadow-xl hover:shadow-indigo-500/40 flex items-center justify-center gap-2 relative group" id="submitButton">
+                <span class="submit-text">Create Account</span>
+                <div class="progress-ring hidden absolute inset-0 flex items-center justify-center">
+                    <svg class="w-6 h-6 text-white animate-spin" viewBox="0 0 24 24">
+                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                    </svg>
+                </div>
+            </button>
+            {{ form_end(registrationForm) }}
+
+            <!-- Alternative Login Options -->
+            <div class="mt-8 text-center space-y-4">
+                <p class="text-gray-300 font-inter text-sm">
+                    Already have an account?
+                    <a href="{{ path('app_login') }}" class="text-cyan-300 hover:text-cyan-200 font-medium transition-colors duration-300">Sign In</a>
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Inline Styles -->
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&family=Inter:wght@400;500;600;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            margin: 0;
+            padding: 0;
+            overflow-x: hidden;
+        }
+        .font-playfair {
+            font-family: 'Playfair Display', serif;
+        }
+        .font-inter {
+            font-family: 'Inter', sans-serif;
+        }
+
+        /* Glassmorphism Card */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(25px);
+            -webkit-backdrop-filter: blur(25px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            transition: all 0.5s ease;
+        }
+        .glass-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 25px 50px rgba(79, 70, 229, 0.25);
+        }
+
+        /* Input Enhancements */
+        input {
+            color: #e0e7ff !important;
+        }
+        input:focus + svg,
+        input:not(:placeholder-shown) + svg {
+            stroke: #a5b4fc;
+            transform: translateY(-50%) scale(1.1);
+            transition: all 0.3s ease;
+        }
+        input::placeholder {
+            color: #a5b4fc !important;
+            opacity: 1;
+        }
+        input[type="checkbox"]:focus {
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.3);
+        }
+
+        /* Button with Progress Ring */
+        .progress-ring {
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 10px;
+        }
+        #submitButton:hover .submit-text {
+            transform: translateY(-2px);
+        }
+        #submitButton.disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+        }
+
+        /* Animations */
+        @keyframes pulse-slow {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        .animate-pulse-slow {
+            animation: pulse-slow 4s infinite ease-in-out;
+        }
+
+        /* Scrollbar Styling */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #a5b4fc;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #818cf8;
+        }
+    </style>
+{% endblock %}
+
+{% block javascripts %}
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r134/three.min.js" async defer></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // --- Particle Background ---
+            const particleCanvas = document.getElementById('bgCanvas');
+            let particleFrameId = null;
+            if (particleCanvas && typeof THREE !== 'undefined') {
+                const scene = new THREE.Scene();
+                const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+                const renderer = new THREE.WebGLRenderer({ canvas: particleCanvas, alpha: true, antialias: true });
+                renderer.setSize(window.innerWidth, window.innerHeight);
+                renderer.setPixelRatio(window.devicePixelRatio);
+
+                const particlesCount = 800;
+                const particlesGeometry = new THREE.BufferGeometry();
+                const posArray = new Float32Array(particlesCount * 3);
+                for (let i = 0; i < particlesCount * 3; i++) {
+                    posArray[i] = (Math.random() - 0.5) * 150;
+                }
+                particlesGeometry.setAttribute('position', new THREE.BufferAttribute(posArray, 3));
+                const particlesMaterial = new THREE.PointsMaterial({
+                    size: 0.05,
+                    color: 0xa5b4fc,
+                    transparent: true,
+                    opacity: 0.5,
+                    blending: THREE.AdditiveBlending
+                });
+                const particles = new THREE.Points(particlesGeometry, particlesMaterial);
+                scene.add(particles);
+                camera.position.z = 50;
+
+                const animateParticles = () => {
+                    particleFrameId = requestAnimationFrame(animateParticles);
+                    particles.rotation.y += 0.0003;
+                    particles.rotation.x += 0.0002;
+                    renderer.render(scene, camera);
+                };
+                animateParticles();
+
+                window.addEventListener('resize', () => {
+                    camera.aspect = window.innerWidth / window.innerHeight;
+                    camera.updateProjectionMatrix();
+                    renderer.setSize(window.innerWidth, window.innerHeight);
+                });
+
+                window.addEventListener('beforeunload', () => {
+                    if (particleFrameId) cancelAnimationFrame(particleFrameId);
+                    renderer?.dispose();
+                    particlesGeometry?.dispose();
+                    particlesMaterial?.dispose();
+                });
+            }
+
+            // --- 3D Floating Books Background ---
+            const threeCanvas = document.getElementById('threeCanvas');
+            let threeFrameId = null;
+            if (threeCanvas && typeof THREE !== 'undefined') {
+                const scene = new THREE.Scene();
+                const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+                const renderer = new THREE.WebGLRenderer({ canvas: threeCanvas, alpha: true, antialias: true });
+                renderer.setSize(window.innerWidth, window.innerHeight);
+                renderer.setPixelRatio(window.devicePixelRatio);
+
+                // Lighting with Shadows
+                const ambientLight = new THREE.AmbientLight(0xffffff, 0.7);
+                scene.add(ambientLight);
+                const directionalLight = new THREE.DirectionalLight(0xffffff, 1.2);
+                directionalLight.position.set(10, 10, 10);
+                directionalLight.castShadow = true;
+                scene.add(directionalLight);
+
+                // 3D Book Model with Shadow
+                const bookGeometry = new THREE.BoxGeometry(1, 1.5, 0.2);
+                const bookMaterial = new THREE.MeshPhongMaterial({
+                    color: 0x4f46e5,
+                    specular: 0x555555,
+                    shininess: 50,
+                    emissive: 0x1e1b4b,
+                    emissiveIntensity: 0.3
+                });
+                const books = [];
+
+                for (let i = 0; i < 30; i++) {
+                    const book = new THREE.Mesh(bookGeometry, bookMaterial);
+                    book.castShadow = true;
+                    book.receiveShadow = true;
+                    book.position.set(
+                        (Math.random() - 0.5) * 40,
+                        (Math.random() - 0.5) * 40,
+                        (Math.random() - 0.5) * 20
+                    );
+                    book.rotation.set(
+                        Math.random() * Math.PI,
+                        Math.random() * Math.PI,
+                        Math.random() * Math.PI
+                    );
+                    book.userData = {
+                        speed: Math.random() * 0.02 + 0.01,
+                        offset: Math.random() * 100
+                    };
+                    books.push(book);
+                    scene.add(book);
+                }
+
+                // Shadow Plane
+                const planeGeometry = new THREE.PlaneGeometry(100, 100);
+                const planeMaterial = new THREE.ShadowMaterial({ opacity: 0.2 });
+                const plane = new THREE.Mesh(planeGeometry, planeMaterial);
+                plane.rotation.x = -Math.PI / 2;
+                plane.position.y = -20;
+                plane.receiveShadow = true;
+                scene.add(plane);
+
+                camera.position.z = 25;
+
+                const animateBooks = () => {
+                    threeFrameId = requestAnimationFrame(animateBooks);
+                    books.forEach(book => {
+                        book.rotation.x += 0.005;
+                        book.rotation.y += 0.005;
+                        book.position.z += Math.sin(Date.now() * 0.001 + book.userData.offset) * book.userData.speed;
+                        book.position.y += Math.cos(Date.now() * 0.001 + book.userData.offset) * 0.02;
+                        if (book.position.z > 30) book.position.z = -30;
+                        if (book.position.y > 20) book.position.y = -20;
+                    });
+                    renderer.render(scene, camera);
+                };
+                animateBooks();
+
+                window.addEventListener('resize', () => {
+                    camera.aspect = window.innerWidth / window.innerHeight;
+                    camera.updateProjectionMatrix();
+                    renderer.setSize(window.innerWidth, window.innerHeight);
+                });
+
+                window.addEventListener('beforeunload', () => {
+                    if (threeFrameId) cancelAnimationFrame(threeFrameId);
+                    renderer?.dispose();
+                    bookGeometry?.dispose();
+                    bookMaterial?.dispose();
+                });
+            }
+
+            // --- Form Submission with Progress Indicator ---
+            const form = document.getElementById('registerForm');
+            const submitButton = document.getElementById('submitButton');
+            const submitText = submitButton.querySelector('.submit-text');
+            const progressRing = submitButton.querySelector('.progress-ring');
+
+            if (form && submitButton) {
+                form.addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    submitText.style.opacity = '0';
+                    progressRing.classList.remove('hidden');
+                    submitButton.classList.add('disabled');
+
+                    fetch(form.action, {
+                        method: 'POST',
+                        body: new FormData(form),
+                        headers: { 'X-Requested-With': 'XMLHttpRequest' }
+                    })
+                    .then(response => {
+                        // Follow redirects manually
+                        if (response.redirected) {
+                            window.location.href = response.url;
+                            return;
+                        }
+                        return response.json().then(data => ({ status: response.status, data }));
+                    })
+                    .then(result => {
+                        if (!result) return; // Redirect handled above
+                        const { status, data } = result;
+                        if (status === 200 && data.success) {
+                            window.location.href = data.redirect || '/login';
+                        } else {
+                            throw new Error(data.message || 'Registration failed');
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Registration error:', error);
+                        alert(`Error: ${error.message}`);
+                        submitText.style.opacity = '1';
+                        progressRing.classList.add('hidden');
+                        submitButton.classList.remove('disabled');
+                    });
+                });
+            }
+
+            // --- Input Focus Animation ---
+            const inputs = document.querySelectorAll('input');
+            inputs.forEach(input => {
+                input.addEventListener('focus', () => {
+                    input.parentElement.classList.add('focused');
+                });
+                input.addEventListener('blur', () => {
+                    if (!input.value) {
+                        input.parentElement.classList.remove('focused');
+                    }
+                });
+            });
+        });
+    </script>
+{% endblock %}

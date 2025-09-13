@@ -1,0 +1,27 @@
+{% extends 'admin_base.html.twig' %}
+
+{% block title %}Admin - Book Details - Book Haven{% endblock %}
+
+{% block admin_content %}
+    <h1 class="text-4xl font-playfair font-bold text-blue-900 mb-8 animate__animated animate__fadeInDown">Book Details</h1>
+
+    <div class="glass-card p-8 rounded-2xl shadow-xl animate__animated animate__fadeIn">
+        <div class="space-y-6 font-roboto text-gray-800">
+            <p><strong class="text-blue-900 font-semibold">ID:</strong> {{ book.id }}</p>
+            <p><strong class="text-blue-900 font-semibold">Title:</strong> {{ book.title }}</p>
+            <p><strong class="text-blue-900 font-semibold">ISBN:</strong> {{ book.isbn }}</p>
+            <p><strong class="text-blue-900 font-semibold">Slug:</strong> {{ book.slug }}</p>
+            <p><strong class="text-blue-900 font-semibold">Image:</strong> {% if book.image %}<img src="{{ book.image }}" alt="{{ book.title }}" class="w-40 rounded-lg shadow-md transition-transform duration-300 hover:scale-105">{% else %}No image{% endif %}</p>
+            <p><strong class="text-blue-900 font-semibold">Resume:</strong> {{ book.resume|default('N/A') }}</p>
+            <p><strong class="text-blue-900 font-semibold">Author:</strong> {{ book.author }}</p>
+            <p><strong class="text-blue-900 font-semibold">Expedition Date:</strong> {{ book.expeditionDate ? book.expeditionDate|date('Y-m-d') : 'N/A' }}</p>
+            <p><strong class="text-blue-900 font-semibold">Price:</strong> {{ book.price|number_format(2) }} €</p>
+            <p><strong class="text-blue-900 font-semibold">Category:</strong> {{ book.category ? book.category.label : 'N/A' }}</p>
+        </div>
+    </div>
+
+    <div class="mt-6 flex space-x-4">
+        <a href="{{ path('admin_books_edit', {'id': book.id}) }}" class="btn-primary px-6 py-3 font-roboto text-lg">Edit Book</a>
+        <a href="{{ path('admin_books') }}" class="btn-primary px-6 py-3 font-roboto text-lg">Back to List</a>
+    </div>
+{% endblock %}

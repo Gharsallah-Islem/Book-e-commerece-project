@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Book Haven - Your premier online bookstore for discovering new and classic books.">
+    <title>{% block title %}Book Haven{% endblock %}</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;800&family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/OwlCarousel2/2.3.4/assets/owl.carousel.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/OwlCarousel2/2.3.4/assets/owl.theme.default.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.11.5/css/dataTables.bootstrap5.min.css">
+    <style>
+        :root {
+            --primary-blue: #1a365d;
+            --primary-gold: #f0c14b;
+            --bg-light: #f8fafc;
+            --text-light: #1a365d;
+        }
+        body {
+            font-family: 'Roboto', sans-serif;
+            background-color: var(--bg-light);
+            color: var(--text-light);
+            overflow-x: hidden;
+            margin: 0;
+        }
+        .font-playfair {
+            font-family: 'Playfair Display', serif;
+        }
+        .glass-nav {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(240, 193, 75, 0.2);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            padding: 1rem 1.5rem;
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 1rem;
+        }
+        .btn-primary {
+            background: linear-gradient(90deg, #1a365d 0%, #2a4365 100%);
+            color: white;
+            border-radius: 0.75rem;
+            transition: all 0.3s ease;
+            padding: 0.75rem 1.5rem;
+        }
+        .btn-primary:hover {
+            background: linear-gradient(90deg, #f0c14b 0%, #e5b02e 100%);
+            color: #1a365d;
+            transform: scale(1.05);
+        }
+        .btn-admin {
+            background: linear-gradient(90deg, var(--primary-gold), #e5b02e);
+            color: var(--primary-blue);
+            font-weight: 600;
+            transition: all 0.3s ease;
+            border-radius: 9999px;
+        }
+        .btn-admin:hover {
+            background: linear-gradient(90deg, #e5b02e, #d9a21c);
+            box-shadow: 0 0 20px rgba(240, 193, 75, 0.5);
+            transform: scale(1.05);
+        }
+        .cart-counter {
+            background: linear-gradient(90deg, #dc2626, #b91c1c);
+            color: #ffffff;
+            font-size: 0.75rem;
+            font-weight: bold;
+            width: 1.5rem;
+            height: 1.5rem;
+            border-radius: 9999px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid var(--primary-gold);
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.15); }
+        }
+        .search-input {
+            transition: box-shadow 0.3s ease, border-color 0.3s ease;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+        }
+        .search-input:focus {
+            box-shadow: 0 0 12px rgba(240, 193, 75, 0.5);
+            border-color: var(--primary-gold);
+        }
+        .nav-link {
+            position: relative;
+            transition: color 0.3s ease;
+        }
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--primary-gold);
+            transition: width 0.3s ease;
+        }
+        .nav-link:hover::after {
+            width: 100%;
+        }
+        .hamburger {
+            display: none;
+        }
+        @media (max-width: 768px) {
+            .nav-links {
+                display: none;
+            }
+            .nav-links.active {
+                display: flex;
+                flex-direction: column;
+                position: absolute;
+                top: 100%;
+                left: 0;
+                right: 0;
+                background: rgba(255, 255, 255, 0.95);
+                backdrop-filter: blur(20px);
+                -webkit-backdrop-filter: blur(20px);
+                border-top: 1px solid rgba(240, 193, 75, 0.2);
+                padding: 1rem;
+                box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            }
+            .hamburger {
+                display: block;
+                cursor: pointer;
+            }
+            .search-input {
+                max-width: 100%;
+            }
+            .nav-links.active a,
+            .nav-links.active button {
+                margin: 0.5rem 0;
+            }
+        }
+        footer {
+            background: linear-gradient(180deg, var(--primary-blue), #2a4365);
+            color: #ffffff;
+            padding: 2rem 0;
+        }
+        footer a {
+            color: var(--primary-gold);
+            transition: color 0.3s ease;
+        }
+        footer a:hover {
+            color: #ffffff;
+        }
+        .flash-message {
+            border-radius: 0.75rem;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        /* Chatbot Styling */
+        .chatbot-widget {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 1rem;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+        .chatbot-toggle {
+            background: var(--primary-blue);
+            transition: all 0.3s ease;
+        }
+        .chatbot-toggle:hover {
+            background: var(--primary-gold);
+            transform: rotate(360deg);
+        }
+    </style>
+    {% block stylesheets %}{% endblock %}
+</head>
+<body>
+<!-- Navbar -->
+<nav class="glass-nav sticky top-0 z-50 animate__animated animate__fadeInDown" role="navigation" aria-label="Main navigation">
+    <div class="container mx-auto flex items-center justify-between">
+        <!-- Logo -->
+        <a href="/" class="text-4xl font-playfair font-extrabold text-blue-900 hover:text-gold-500 transition duration-300" aria-label="Book Haven Home">The Book Hub</a>
+        
+        <!-- Search Bar -->
+        <div class="relative flex-1 max-w-md mx-4">
+            <form action="/catalog" method="GET" class="flex items-center w-full" role="search">
+                <input type="text" name="q" placeholder="Search books or authors..." class="search-input w-full p-3 pl-10 rounded-xl border border-gray-200 text-gray-800 focus:outline-none focus:ring-2 focus:ring-gold-500 font-roboto text-sm" aria-label="Search books">
+                <button type="submit" class="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-500 hover:text-gold-500 transition duration-300" aria-label="Submit search">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                </button>
+            </form>
+        </div>
+
+        <!-- Navigation Links -->
+        <div class="hamburger md:hidden" aria-label="Toggle menu">
+            <i class="fa-solid fa-bars text-2xl text-blue-900"></i>
+        </div>
+        <div class="nav-links flex items-center space-x-6 md:flex" role="menubar">
+            <a href="/" class="nav-link text-blue-900 hover:text-gold-500 font-roboto font-medium transition duration-300" role="menuitem">Home</a>
+            <a href="/catalog" class="nav-link text-blue-900 hover:text-gold-500 font-roboto font-medium transition duration-300" role="menuitem">Books</a>
+            {% if app.user %}
+                <a href="/account" class="nav-link text-blue-900 hover:text-gold-500 font-roboto font-medium transition duration-300" role="menuitem">Account</a>
+                {% if is_granted('ROLE_ADMIN') %}
+                    <a href="/admin" class="btn-admin px-4 py-2 text-sm font-roboto" role="menuitem">Admin Dashboard</a>
+                {% endif %}
+                <a href="/logout" class="nav-link text-blue-900 hover:text-gold-500 font-roboto font-medium transition duration-300" role="menuitem">Logout</a>
+            {% else %}
+                <a href="/login" class="nav-link text-blue-900 hover:text-gold-500 font-roboto font-medium transition duration-300" role="menuitem">Login</a>
+                <a href="/register" class="btn-primary px-4 py-2 text-sm font-roboto font-medium" role="menuitem">Signup</a>
+            {% endif %}
+            <a href="/cart" class="relative text-blue-900 hover:text-gold-500 transition duration-300" aria-label="View cart" role="menuitem">
+                <i class="fa-solid fa-cart-shopping text-lg"></i>
+                {% set cart_count = app.session.get('cart', [])|length %}
+                {% if cart_count > 0 %}
+                    <span class="cart-counter absolute -top-3 -right-3">{{ cart_count }}</span>
+                {% endif %}
+            </a>
+        </div>
+    </div>
+</nav>
+
+<!-- Flash Messages -->
+<div class="container mx-auto px-4 mt-6">
+    {% for flash_error in app.flashes('error') %}
+        <div class="flash-message bg-red-500 text-white p-4 mb-4 max-w-5xl animate__animated animate__fadeIn" role="alert">{{ flash_error }}</div>
+    {% endfor %}
+    {% for flash_success in app.flashes('success') %}
+        <div class="flash-message bg-green-500 text-white p-4 mb-4 max-w-5xl animate__animated animate__fadeIn" role="alert">{{ flash_success }}</div>
+    {% endfor %}
+</div>
+
+<!-- Main Content -->
+<main class="min-h-screen">
+    {% block body %}{% endblock %}
+</main>
+
+<!-- Customer Chatbot Widget -->
+<div class="fixed bottom-6 right-6 z-50">
+    <button id="customer-chatbot-toggle" class="chatbot-toggle p-4 rounded-full shadow-lg" aria-label="Toggle chatbot">
+        <i class="fa-solid fa-robot text-xl text-white"></i>
+    </button>
+    <div id="customer-chatbot-widget" class="hidden absolute bottom-16 right-0 w-96 chatbot-widget rounded-xl shadow-lg p-6 animate__animated animate__fadeInUp">
+        <div class="flex items-center justify-between mb-4">
+            <h3 class="font-playfair font-bold text-blue-900">Book Haven AI Assistant</h3>
+            <button id="customer-chatbot-close" class="text-gray-500 hover:text-gold-500" aria-label="Close chatbot">
+                <i class="fa-solid fa-times text-lg"></i>
+            </button>
+        </div>
+        <div id="customer-chatbot-messages" class="bg-gray-100 p-4 rounded-lg mb-4 h-56 overflow-y-auto">
+            <p class="font-roboto text-gray-800 text-sm">Hello! I can help you find books or track your orders. What would you like to do?</p>
+        </div>
+        <input type="text" id="customer-chatbot-input" placeholder="Type your query..." class="w-full p-3 rounded-xl border border-gray-200 text-gray-800 focus:outline-none focus:ring-2 focus:ring-gold-500 font-roboto text-sm bg-white bg-opacity-50">
+    </div>
+</div>
+
+<!-- Footer -->
+<footer role="contentinfo">
+    <div class="container mx-auto px-4 py-8 text-center">
+        <h3 class="text-2xl font-playfair font-bold mb-4">Book Haven</h3>
+        <p class="text-sm font-roboto mb-4">Discover your next favorite book with us.</p>
+        <p class="text-sm font-roboto">© {{ 'now'|date('Y') }} Book Haven. All rights reserved.</p>
+    </div>
+</footer>
+
+<!-- Scripts -->
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/OwlCarousel2/2.3.4/owl.carousel.min.js"></script>
+<script src="https://cdn.datatables.net/1.11.5/js/jquery.dataTables.min.js"></script>
+<script src="https://cdn.datatables.net/1.11.5/js/dataTables.bootstrap5.min.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        // Customer Chatbot Interaction
+        const chatbotToggle = document.getElementById('customer-chatbot-toggle');
+        const chatbotWidget = document.getElementById('customer-chatbot-widget');
+        const chatbotClose = document.getElementById('customer-chatbot-close');
+        const chatbotInput = document.getElementById('customer-chatbot-input');
+        const chatbotMessages = document.getElementById('customer-chatbot-messages');
+
+        chatbotToggle.addEventListener('click', () => {
+            chatbotWidget.classList.toggle('hidden');
+        });
+        chatbotClose.addEventListener('click', () => {
+            chatbotWidget.classList.add('hidden');
+        });
+
+       
+
+        const hamburger = document.querySelector('.hamburger');
+        const navLinks = document.querySelector('.nav-links');
+        hamburger.addEventListener('click', () => {
+            navLinks.classList.toggle('active');
+        });
+    });
+</script>
+{% block javascripts %}{% endblock %}
+</body>
+</html>

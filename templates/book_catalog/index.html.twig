@@ -1,0 +1,658 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Book Catalog - Book Haven{% endblock %}
+
+{% block body %}
+    <div class="min-h-screen bg-gradient-to-br from-gray-50 to-indigo-50 py-12 px-4 sm:px-6 lg:px-8 overflow-hidden relative">
+        <canvas id="bgCanvas" class="absolute inset-0 z-0 opacity-20 pointer-events-none" style="display: none;"></canvas>
+
+        <div class="container mx-auto mt-28 relative z-10">
+            <div class="flex flex-col sm:flex-row justify-between items-center mb-12 gap-4">
+                <h1 class="text-4xl sm:text-5xl font-playfair font-bold text-gray-900 leading-tight text-center sm:text-left bg-clip-text text-transparent bg-gradient-to-r from-indigo-600 to-purple-600">Explore Our Curated Collection</h1>
+                <div class="relative">
+                    <select id="sort-books" class="p-3 pl-4 pr-10 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-indigo-600 bg-white shadow-lg text-sm text-gray-800 font-inter transition-all duration-300 hover:shadow-xl min-w-[220px] appearance-none cursor-pointer" aria-label="Sort books">
+                        <option value="title-asc" {{ app.request.query.get('sort', 'title-asc') == 'title-asc' ? 'selected' : '' }}>Title (A-Z)</option>
+                        <option value="title-desc" {{ app.request.query.get('sort') == 'title-desc' ? 'selected' : '' }}>Title (Z-A)</option>
+                        <option value="price-asc" {{ app.request.query.get('sort') == 'price-asc' ? 'selected' : '' }}>Price (Low to High)</option>
+                        <option value="price-desc" {{ app.request.query.get('sort') == 'price-desc' ? 'selected' : '' }}>Price (High to Low)</option>
+                    </select>
+                    <svg class="absolute right-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-500 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                    </svg>
+                </div>
+            </div>
+
+            <div class="flex flex-col lg:flex-row gap-8">
+                <aside class="lg:w-1/4">
+                    <div class="bg-white rounded-2xl shadow-lg p-6 sticky top-28 border border-gray-100">
+                        <h2 class="text-2xl font-playfair font-bold text-gray-900 mb-6 border-b border-gray-200 pb-3 flex items-center gap-2">
+                            <svg class="w-6 h-6 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2a1 1 0 01-1 1H4a1 1 0 01-1-1V4zm0 6a1 1 0 011-1h16a1 1 0 011 1v2a1 1 0 01-1 1H4a1 1 0 01-1-1v-2zm0 6a1 1 0 011-1h16a1 1 0 011 1v2a1 1 0 01-1 1H4a1 1 0 01-1-1v-2z"></path>
+                            </svg>
+                            Refine Your Search
+                        </h2>
+                        {{ form_start(form, {'attr': {'id': 'search-form', 'class': 'space-y-5'}, 'method': 'GET', 'action': path('app_book_catalog')}) }}
+                        <div class="space-y-2">
+                            <label class="text-gray-700 font-inter font-medium flex items-center gap-2" for="{{ form.title.vars.id }}">
+                                <svg class="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5s3.332.477 4.5 1.253v13C19.832 18.477 18.246 18 16.5 18s-3.332-.477-4.5-1.253"></path>
+                                </svg>
+                                Title
+                            </label>
+                            {{ form_widget(form.title) }}
+                        </div>
+                        <div class="space-y-2">
+                            <label class="text-gray-700 font-inter font-medium flex items-center gap-2" for="{{ form.author.vars.id }}">
+                                <svg class="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
+                                </svg>
+                                Author
+                            </label>
+                            {{ form_widget(form.author) }}
+                        </div>
+                        <div class="space-y-2">
+                            <label class="text-gray-700 font-inter font-medium flex items-center gap-2" for="{{ form.category.vars.id }}">
+                                <svg class="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path>
+                                </svg>
+                                Category
+                            </label>
+                            {{ form_widget(form.category) }}
+                        </div>
+                        <div class="space-y-2">
+                            <label class="text-gray-700 font-inter font-medium flex items-center gap-2">
+                                <svg class="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                </svg>
+                                Price Range
+                            </label>
+                            <div class="flex items-center space-x-3">
+                                {{ form_widget(form.price_min) }}
+                                <span class="text-gray-500 font-bold">-</span>
+                                {{ form_widget(form.price_max) }}
+                            </div>
+                        </div>
+                        <div id="filter-badges" class="flex flex-wrap gap-2 mt-4"></div>
+                        <div class="flex space-x-3 mt-6">
+                            <button type="submit" class="flex-1 bg-gradient-to-r from-indigo-600 to-indigo-700 text-white p-3 rounded-xl hover:from-indigo-700 hover:to-indigo-800 focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:ring-offset-2 transition-all duration-300 font-inter text-sm shadow-md">Apply Filters</button>
+                            <button type="button" onclick="resetForm()" class="flex-1 border border-gray-200 text-gray-700 p-3 rounded-xl hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:ring-offset-2 transition-all duration-300 font-inter text-sm shadow-md">Clear Filters</button>
+                        </div>
+                        {{ form_end(form) }}
+                    </div>
+                </aside>
+
+                <main class="lg:w-3/4">
+                    {% if books is defined and books|length > 0 %}
+                        <div id="book-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                            {% for book in books %}
+                                {% if book.id is defined %}
+                                    <div class="book-card group relative bg-white rounded-2xl shadow-lg overflow-hidden transition-all duration-500 hover:shadow-2xl hover:scale-105 opacity-0 animate-fade-in border border-gray-100" data-book-id="{{ book.id }}">
+                                        <div class="relative">
+                                            {% if book.image %}
+                                                <img src="{{ book.image }}" alt="{{ book.title }}" class="w-full h-72 object-cover transition-all duration-500 group-hover:opacity-90">
+                                                <div class="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+                                            {% else %}
+                                                <div class="w-full h-72 bg-gray-100 flex items-center justify-center text-gray-500 text-sm italic font-inter">No Image Available</div>
+                                            {% endif %}
+                                            <button onclick="toggleWishlist(this, {{ book.id }})" class="wishlist-btn absolute top-4 right-4 bg-white/90 backdrop-blur-sm p-2.5 rounded-full shadow-md hover:bg-white transition-all duration-300 group-hover:opacity-100 opacity-0 scale-75 group-hover:scale-100 transform" aria-label="Toggle wishlist">
+                                                <svg class="w-5 h-5 text-indigo-600 group-hover:text-red-500 transition-colors duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"></path>
+                                                </svg>
+                                            </button>
+                                            {% if book.price < 10 %}
+                                                <span class="absolute top-4 left-4 bg-green-500 text-white text-xs font-inter font-semibold px-3 py-1 rounded-full shadow-md">On Sale</span>
+                                            {% endif %}
+                                        </div>
+                                        <div class="p-5 flex flex-col">
+                                            <h3 class="text-lg font-playfair font-semibold text-gray-900 mb-1 truncate group-hover:text-indigo-600 transition-colors duration-300" title="{{ book.title }}">{{ book.title }}</h3>
+                                            <p class="text-gray-600 font-inter text-sm mb-3 truncate" title="by {{ book.author }}">by {{ book.author }}</p>
+                                            <p class="text-indigo-600 font-playfair font-bold text-lg mb-4">{{ book.price|number_format(2, '.', ',') }} DT</p>
+                                            <div class="flex space-x-3 mt-auto">
+                                                <button onclick="openQuickView(this, {{ book.id }})" class="flex-1 bg-gradient-to-r from-indigo-600 to-indigo-700 text-white p-2.5 rounded-xl hover:from-indigo-700 hover:to-indigo-800 focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:ring-offset-2 transition-all duration-300 font-inter text-sm flex items-center justify-center gap-1.5 shadow-md">
+                                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+                                                    </svg>
+                                                    Quick View
+                                                </button>
+                                                <form action="{{ path('app_cart_add', {'id': book.id}) }}" method="post" class="flex-1" data-book-id="{{ book.id }}">
+                                                    <input type="hidden" name="quantity" value="1">
+                                                    <input type="hidden" name="_token" value="{{ csrf_token('cart_add') }}">
+                                                    <button type="submit" class="add-to-cart w-full bg-gray-100 text-gray-900 p-2.5 rounded-xl hover:bg-gray-200 focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:ring-offset-2 transition-all duration-300 font-inter text-sm flex items-center justify-center gap-1.5 shadow-md">
+                                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"></path>
+                                                        </svg>
+                                                        Add to Cart
+                                                    </button>
+                                                </form>
+                                            </div>
+                                        </div>
+                                    </div>
+                                {% endif %}
+                            {% endfor %}
+                        </div>
+
+                        <div class="mt-12">
+                            <nav class="flex justify-center items-center space-x-2" aria-label="Pagination">
+                                {% if currentPage > 1 %}
+                                    <a href="{{ path('app_book_catalog', { page: currentPage - 1 }|merge(current_filters)) }}" class="bg-white border border-gray-200 text-gray-700 p-3 rounded-xl hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:ring-offset-2 transition-all duration-300 font-inter text-sm shadow-md flex items-center">
+                                        <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+                                        </svg>
+                                        Previous
+                                    </a>
+                                {% endif %}
+                                {% set maxPagesToShow = 5 %}
+                                {% set startPage = max(1, currentPage - (maxPagesToShow // 2)) %}
+                                {% set endPage = min(totalPages, startPage + maxPagesToShow - 1) %}
+                                {% if startPage > 1 %}
+                                    <a href="{{ path('app_book_catalog', { page: 1 }|merge(current_filters)) }}" class="bg-white border border-gray-200 text-gray-700 p-3 rounded-xl hover:bg-indigo-50 focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:ring-offset-2 transition-all duration-300 font-inter text-sm shadow-md">1</a>
+                                    {% if startPage > 2 %}
+                                        <span class="text-gray-500 font-inter text-sm">...</span>
+                                    {% endif %}
+                                {% endif %}
+                                {% for page in startPage..endPage %}
+                                    <a href="{{ path('app_book_catalog', { page: page }|merge(current_filters)) }}" class="bg-white border border-gray-200 text-gray-700 p-3 rounded-xl hover:bg-indigo-50 focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:ring-offset-2 transition-all duration-300 font-inter text-sm shadow-md {{ page == currentPage ? 'bg-indigo-100 text-indigo-700 font-semibold' : '' }}">{{ page }}</a>
+                                {% endfor %}
+                                {% if endPage < totalPages %}
+                                    {% if endPage < totalPages - 1 %}
+                                        <span class="text-gray-500 font-inter text-sm">...</span>
+                                    {% endif %}
+                                    <a href="{{ path('app_book_catalog', { page: totalPages }|merge(current_filters)) }}" class="bg-white border border-gray-200 text-gray-700 p-3 rounded-xl hover:bg-indigo-50 focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:ring-offset-2 transition-all duration-300 font-inter text-sm shadow-md">{{ totalPages }}</a>
+                                {% endif %}
+                                {% if currentPage < totalPages %}
+                                    <a href="{{ path('app_book_catalog', { page: currentPage + 1 }|merge(current_filters)) }}" class="bg-white border border-gray-200 text-gray-700 p-3 rounded-xl hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:ring-offset-2 transition-all duration-300 font-inter text-sm shadow-md flex items-center">
+                                        Next
+                                        <svg class="w-5 h-5 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+                                        </svg>
+                                    </a>
+                                {% endif %}
+                            </nav>
+                        </div>
+                    {% else %}
+                        <div class="bg-white rounded-2xl shadow-lg p-8 text-center border border-gray-100">
+                            <svg class="w-16 h-16 text-indigo-300 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                            </svg>
+                            <p class="text-gray-900 text-xl font-playfair font-semibold">No Books Found</p>
+                            <p class="text-gray-600 text-sm mt-2 font-inter">Try adjusting your search criteria.</p>
+                        </div>
+                    {% endif %}
+                </main>
+            </div>
+        </div>
+
+        <button id="back-to-top" class="fixed bottom-8 right-8 bg-gradient-to-r from-indigo-600 to-indigo-700 text-white p-4 rounded-full shadow-xl hover:from-indigo-700 hover:to-indigo-800 focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:ring-offset-2 transition-all duration-300 hidden opacity-0 translate-y-2 transform" aria-label="Back to Top">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 10l7-7m0 0l7 7m-7-7v18"></path>
+            </svg>
+        </button>
+
+        <div id="quick-view-modal" class="fixed inset-0 bg-black/70 hidden flex items-center justify-center z-50 p-4 sm:p-6 transition-opacity duration-500 ease-out" role="dialog" aria-modal="true" aria-labelledby="quick-view-title">
+            <div class="bg-white rounded-2xl p-6 sm:p-8 max-w-5xl w-full mx-auto relative shadow-2xl transform transition-all duration-500 ease-out scale-95 opacity-0 max-h-[90vh] flex flex-col border border-gray-100" id="quick-view-dialog">
+                <button onclick="closeQuickView()" class="absolute top-4 right-4 text-gray-600 hover:text-gray-900 focus:outline-none focus:ring-2 focus:ring-indigo-600 rounded-full p-2 transition-all duration-300 bg-white shadow-md" aria-label="Close Quick View">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+                <div id="quick-view-content" class="flex flex-col md:flex-row gap-6 sm:gap-8 overflow-y-auto scrollbar-thin scrollbar-thumb-indigo-200 scrollbar-track-gray-50"></div>
+            </div>
+        </div>
+
+        <style>
+            @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Inter:wght@400;500;600;700&display=swap');
+            body {
+                font-family: 'Inter', sans-serif;
+                -webkit-font-smoothing: antialiased;
+                -moz-osx-font-smoothing: grayscale;
+                overflow-x: hidden;
+            }
+            .font-playfair { font-family: 'Playfair Display', serif; }
+            .font-inter { font-family: 'Inter', sans-serif; }
+            @keyframes fade-in {
+                from { opacity: 0; transform: translateY(20px); }
+                to { opacity: 1; transform: translateY(0); }
+            }
+            .animate-fade-in {
+                animation: fade-in 0.7s ease-out forwards;
+            }
+            .book-card {
+                transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            }
+            button:focus, a:focus, input:focus, select:focus {
+                outline: none;
+                box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.2);
+            }
+            #filter-badges .badge {
+                background: linear-gradient(145deg, #e0e7ff, #c7d2fe);
+                color: #4b5bfa;
+                padding: 0.35rem 1rem;
+                border-radius: 9999px;
+                font-size: 0.75rem;
+                font-weight: 500;
+                display: inline-flex;
+                align-items: center;
+                border: 1px solid #c7d2fe;
+                box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+                transition: all 0.3s ease;
+            }
+            #filter-badges .badge:hover {
+                background: linear-gradient(145deg, #d1d9ff, #b4c0ff);
+            }
+            #filter-badges .badge button {
+                margin-left: 0.5rem;
+                background: none;
+                border: none;
+                color: #4b5bfa;
+                cursor: pointer;
+                font-weight: bold;
+                opacity: 0.7;
+                transition: opacity 0.2s ease;
+            }
+            #filter-badges .badge button:hover {
+                opacity: 1;
+            }
+            #quick-view-modal.flex {
+                display: flex;
+                opacity: 1;
+            }
+            #quick-view-modal.flex #quick-view-dialog {
+                transform: scale(1);
+                opacity: 1;
+            }
+            #back-to-top:not(.hidden) {
+                opacity: 1;
+                transform: translateY(0);
+            }
+            select {
+                background: none !important;
+            }
+            .scrollbar-thin::-webkit-scrollbar {
+                width: 6px;
+            }
+            .scrollbar-thin::-webkit-scrollbar-thumb {
+                background-color: #c7d2fe;
+                border-radius: 9999px;
+            }
+            .scrollbar-thin::-webkit-scrollbar-track {
+                background: #f1f5f9;
+            }
+        </style>
+    </div>
+{% endblock %}
+
+{% block javascripts %}
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r134/three.min.js" async defer></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const csrfToken = '{{ csrf_token('cart_add') }}';
+
+            const canvas = document.getElementById('bgCanvas');
+            let frameId = null;
+            if (canvas && typeof THREE !== 'undefined') {
+                try {
+                    const scene = new THREE.Scene();
+                    const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+                    const renderer = new THREE.WebGLRenderer({ canvas: canvas, alpha: true, antialias: true });
+                    renderer.setSize(window.innerWidth, window.innerHeight);
+                    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+                    canvas.style.display = 'block';
+
+                    const particlesCount = 500;
+                    const posArray = new Float32Array(particlesCount * 3);
+                    const velocities = new Float32Array(particlesCount * 3);
+                    for (let i = 0; i < particlesCount * 3; i += 3) {
+                        posArray[i] = (Math.random() - 0.5) * 100;
+                        posArray[i + 1] = (Math.random() - 0.5) * 100;
+                        posArray[i + 2] = (Math.random() - 0.5) * 100;
+                        velocities[i] = (Math.random() - 0.5) * 0.02;
+                        velocities[i + 1] = (Math.random() - 0.5) * 0.02;
+                        velocities[i + 2] = (Math.random() - 0.5) * 0.02;
+                    }
+                    const particlesGeometry = new THREE.BufferGeometry();
+                    particlesGeometry.setAttribute('position', new THREE.BufferAttribute(posArray, 3));
+                    const particlesMaterial = new THREE.PointsMaterial({
+                        size: 0.05,
+                        color: 0x818cf8,
+                        transparent: true,
+                        opacity: 0.3,
+                        blending: THREE.AdditiveBlending,
+                        sizeAttenuation: true
+                    });
+                    const particles = new THREE.Points(particlesGeometry, particlesMaterial);
+                    scene.add(particles);
+                    camera.position.z = 50;
+
+                    const animateParticles = () => {
+                        frameId = requestAnimationFrame(animateParticles);
+                        const positions = particlesGeometry.attributes.position.array;
+                        for (let i = 0; i < particlesCount * 3; i += 3) {
+                            positions[i] += velocities[i];
+                            positions[i + 1] += velocities[i + 1];
+                            positions[i + 2] += velocities[i + 2];
+                            if (Math.abs(positions[i]) > 50) velocities[i] *= -1;
+                            if (Math.abs(positions[i + 1]) > 50) velocities[i + 1] *= -1;
+                            if (Math.abs(positions[i + 2]) > 50) velocities[i + 2] *= -1;
+                        }
+                        particlesGeometry.attributes.position.needsUpdate = true;
+                        particles.rotation.y += 0.0003;
+                        renderer.render(scene, camera);
+                    };
+                    animateParticles();
+
+                    let resizeTimeout;
+                    const onResize = () => {
+                        clearTimeout(resizeTimeout);
+                        resizeTimeout = setTimeout(() => {
+                            camera.aspect = window.innerWidth / window.innerHeight;
+                            camera.updateProjectionMatrix();
+                            renderer.setSize(window.innerWidth, window.innerHeight);
+                            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+                        }, 150);
+                    };
+                    window.addEventListener('resize', onResize);
+
+                    window.addEventListener('beforeunload', () => {
+                        if (frameId) cancelAnimationFrame(frameId);
+                        renderer?.dispose();
+                        particlesGeometry?.dispose();
+                        particlesMaterial?.dispose();
+                    });
+                } catch (e) {
+                    console.warn('Particle background failed to initialize:', e);
+                    if (canvas) canvas.style.display = 'none';
+                }
+            }
+
+            const sortSelect = document.getElementById('sort-books');
+            const searchForm = document.getElementById('search-form');
+            const filterBadgesContainer = document.getElementById('filter-badges');
+            const bookGrid = document.getElementById('book-grid');
+            const backToTopButton = document.getElementById('back-to-top');
+            const quickViewModal = document.getElementById('quick-view-modal');
+            const quickViewDialog = document.getElementById('quick-view-dialog');
+            const quickViewContent = document.getElementById('quick-view-content');
+
+            if (sortSelect) {
+                sortSelect.addEventListener('change', function() {
+                    const params = new URLSearchParams(window.location.search);
+                    params.set('sort', this.value);
+                    params.set('page', '1');
+                    window.location.href = `/catalog?${params.toString()}`;
+                });
+            }
+
+            function updateFilterBadges() {
+                if (!filterBadgesContainer) return;
+                filterBadgesContainer.innerHTML = '';
+                const params = new URLSearchParams(window.location.search);
+                let hasFilters = false;
+                
+                // Handle both flat and nested parameters
+                params.forEach((value, key) => {
+                    // Handle search[field] parameters
+                    if (key.startsWith('search[') && key.endsWith(']')) {
+                        const fieldName = key.slice(7, -1); // Remove 'search[' and ']'
+                        if (value && !['sort', 'page'].includes(fieldName)) {
+                            hasFilters = true;
+                            const badge = document.createElement('div');
+                            badge.className = 'badge';
+                            const formattedKey = fieldName.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
+                            badge.innerHTML = `${formattedKey}: ${value} <button type="button" onclick="removeFilter('${key}')" aria-label="Remove ${formattedKey} filter">×</button>`;
+                            filterBadgesContainer.appendChild(badge);
+                        }
+                    }
+                    // Handle flat parameters
+                    else if (value && !['sort', 'page'].includes(key) && !key.startsWith('search[')) {
+                        hasFilters = true;
+                        const badge = document.createElement('div');
+                        badge.className = 'badge';
+                        const formattedKey = key.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
+                        badge.innerHTML = `${formattedKey}: ${value} <button type="button" onclick="removeFilter('${key}')" aria-label="Remove ${formattedKey} filter">×</button>`;
+                        filterBadgesContainer.appendChild(badge);
+                    }
+                });
+            }
+            updateFilterBadges();
+
+            window.removeFilter = function(keyToRemove) {
+                const params = new URLSearchParams(window.location.search);
+                params.delete(keyToRemove);
+                params.set('page', '1');
+                window.location.href = `/catalog?${params.toString()}`;
+            };
+
+            window.resetForm = function() {
+                const form = document.getElementById('search-form');
+                form.querySelectorAll('input, select').forEach(input => {
+                    if (input.type !== 'submit' && input.type !== 'button') {
+                        input.value = '';
+                    }
+                });
+                // Keep sort parameter when resetting
+                const params = new URLSearchParams();
+                if (sortSelect && sortSelect.value) {
+                    params.set('sort', sortSelect.value);
+                }
+                window.location.href = `/catalog?${params.toString()}`;
+            };
+
+            function createBookCardElement(book) {
+                const bookCard = document.createElement('div');
+                bookCard.className = 'book-card group relative bg-white rounded-2xl shadow-lg overflow-hidden transition-all duration-500 hover:shadow-2xl hover:scale-105 opacity-0 animate-fade-in border border-gray-100';
+                bookCard.dataset.bookId = book.id;
+
+                const priceFormatted = book.price ? parseFloat(book.price).toFixed(2) : '0.00';
+                const addToCartUrl = `/cart/add/${book.id}`;
+                const imageUrl = book.image || null;
+
+                bookCard.innerHTML = `
+                    <div class="relative">
+                        ${imageUrl ? `<img src="${imageUrl}" alt="${book.title}" class="w-full h-72 object-cover transition-all duration-500 group-hover:opacity-90"><div class="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>` : '<div class="w-full h-72 bg-gray-100 flex items-center justify-center text-gray-500 text-sm italic font-inter">No Image Available</div>'}
+                        <button onclick="toggleWishlist(this, ${book.id})" class="wishlist-btn absolute top-4 right-4 bg-white/90 backdrop-blur-sm p-2.5 rounded-full shadow-md hover:bg-white transition-all duration-300 group-hover:opacity-100 opacity-0 scale-75 group-hover:scale-100 transform" aria-label="Toggle wishlist">
+                            <svg class="w-5 h-5 text-indigo-600 group-hover:text-red-500 transition-colors duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"></path>
+                            </svg>
+                        </button>
+                        ${book.price < 10 ? `<span class="absolute top-4 left-4 bg-green-500 text-white text-xs font-inter font-semibold px-3 py-1 rounded-full shadow-md">On Sale</span>` : ''}
+                    </div>
+                    <div class="p-5 flex flex-col">
+                        <h3 class="text-lg font-playfair font-semibold text-gray-900 mb-1 truncate group-hover:text-indigo-600 transition-colors duration-300" title="${book.title}">${book.title}</h3>
+                        <p class="text-gray-600 font-inter text-sm mb-3 truncate" title="by ${book.author}">by ${book.author}</p>
+                        <p class="text-indigo-600 font-playfair font-bold text-lg mb-4">${priceFormatted} DT</p>
+                        <div class="flex space-x-3 mt-auto">
+                            <button onclick="openQuickView(this, ${book.id})" class="flex-1 bg-gradient-to-r from-indigo-600 to-indigo-700 text-white p-2.5 rounded-xl hover:from-indigo-700 hover:to-indigo-800 focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:ring-offset-2 transition-all duration-300 font-inter text-sm flex items-center justify-center gap-1.5 shadow-md">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
+                                Quick View
+                            </button>
+                            <form action="${addToCartUrl}" method="post" class="flex-1" data-book-id="${book.id}">
+                                <input type="hidden" name="quantity" value="1">
+                                <input type="hidden" name="_token" value="${csrfToken}">
+                                <button type="submit" class="add-to-cart w-full bg-gray-100 text-gray-900 p-2.5 rounded-xl hover:bg-gray-200 focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:ring-offset-2 transition-all duration-300 font-inter text-sm flex items-center justify-center gap-1.5 shadow-md">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
+                                    Add to Cart
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                `;
+                return bookCard;
+            }
+
+            document.addEventListener('submit', function(e) {
+                const form = e.target.closest('form[data-book-id]');
+                if (form && form.querySelector('.add-to-cart')) {
+                    e.preventDefault();
+                    const button = form.querySelector('.add-to-cart');
+                    if (!button || button.disabled) return;
+
+                    const originalButtonContent = button.innerHTML;
+                    button.disabled = true;
+                    button.innerHTML = `<svg class="animate-spin h-4 w-4 text-gray-900" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>`;
+                    button.classList.add('cursor-wait');
+
+                    fetch(form.action, {
+                        method: 'POST',
+                        body: new FormData(form),
+                        headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' }
+                    })
+                    .then(response => {
+                        if (!response.ok) throw new Error('Network response was not ok');
+                        return response.json();
+                    })
+                    .then(data => {
+                        if (data.success) {
+                            button.innerHTML = `<svg class="w-4 h-4 text-green-700" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg> Added!`;
+                            button.classList.remove('bg-gray-100', 'hover:bg-gray-200', 'text-gray-900', 'cursor-wait');
+                            button.classList.add('bg-green-100', 'text-green-700', 'cursor-not-allowed');
+
+                            const cartCounter = document.querySelector('.cart-counter');
+                            if (cartCounter && data.cartCount !== undefined) {
+                                cartCounter.textContent = data.cartCount;
+                                cartCounter.classList.add('animate-pulse');
+                                setTimeout(() => cartCounter.classList.remove('animate-pulse'), 1000);
+                            }
+                        } else {
+                            throw new Error(data.message || 'Failed to add item.');
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Add to cart error:', error);
+                        alert(`Error: ${error.message}`);
+                        button.innerHTML = originalButtonContent;
+                        button.disabled = false;
+                        button.classList.remove('cursor-wait', 'bg-green-100', 'text-green-700', 'cursor-not-allowed');
+                        button.classList.add('bg-gray-100', 'hover:bg-gray-200', 'text-gray-900');
+                    });
+                }
+            });
+
+            window.openQuickView = function(element, bookId) {
+                if (!bookId || !quickViewModal || !quickViewContent || !quickViewDialog) return;
+
+                quickViewContent.innerHTML = '<div class="flex items-center justify-center w-full min-h-[300px] text-gray-500"><svg class="animate-spin h-8 w-8 text-indigo-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg></div>';
+                quickViewModal.classList.remove('hidden');
+                quickViewModal.classList.add('flex');
+                setTimeout(() => {
+                    quickViewModal.style.opacity = '1';
+                    if (quickViewDialog) {
+                        quickViewDialog.classList.replace('scale-95', 'scale-100');
+                        quickViewDialog.classList.replace('opacity-0', 'opacity-100');
+                    }
+                }, 10);
+
+                fetch(`/book-details/${bookId}/json`, {
+                    headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' }
+                })
+                .then(response => response.ok ? response.json() : Promise.reject('Failed to load details'))
+                .then(data => {
+                    const priceFormatted = data.price ? parseFloat(data.price).toFixed(2) : '0.00';
+                    const imageUrl = data.image || 'https://via.placeholder.com/400x600?text=No+Image';
+                    const addToCartUrl = `/cart/add/${data.id}`;
+                    const detailsUrl = `/book-details/${data.id}`;
+
+                    quickViewContent.innerHTML = `
+                        <div class="w-full md:w-1/3 flex-shrink-0 relative">
+                            <img src="${imageUrl}" alt="${data.title}" class="w-full h-auto max-h-[70vh] object-contain rounded-xl border border-gray-100 bg-gray-50 shadow-md transform transition-all duration-500 hover:scale-105">
+                            <div class="absolute inset-0 bg-gradient-to-t from-black/10 to-transparent rounded-xl opacity-0 hover:opacity-100 transition-opacity duration-500"></div>
+                        </div>
+                        <div class="flex-1 flex flex-col">
+                            <h2 class="text-2xl md:text-3xl font-playfair font-bold text-gray-900 mb-1 bg-clip-text text-transparent bg-gradient-to-r from-indigo-600 to-purple-600" id="quick-view-title">${data.title}</h2>
+                            <p class="text-gray-600 font-inter text-base mb-3">by ${data.author}</p>
+                            <p class="text-2xl text-indigo-600 font-playfair font-bold mb-5">${priceFormatted} DT</p>
+                            <div class="text-gray-700 font-inter text-sm leading-relaxed mb-6 flex-grow prose prose-sm max-w-none">
+                                ${data.description ? data.description : '<p class="italic text-gray-500">No description available.</p>'}
+                            </div>
+                            <div class="flex flex-wrap items-center gap-3 mt-auto pt-4 border-t border-gray-100">
+                                <form action="${addToCartUrl}" method="post" class="flex-1">
+                                    <input type="hidden" name="quantity" value="1">
+                                    <input type="hidden" name="_token" value="${csrfToken}">
+                                    <button type="submit" class="add-to-cart w-full bg-gradient-to-r from-indigo-600 to-indigo-700 text-white p-3 rounded-xl hover:from-indigo-700 hover:to-indigo-800 focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:ring-offset-2 transition-all duration-300 font-inter text-sm flex items-center justify-center gap-2 shadow-md">
+                                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
+                                        Add to Cart
+                                    </button>
+                                </form>
+                                <a href="${detailsUrl}" class="inline-flex items-center justify-center px-6 py-3 bg-white border-2 border-purple-500 text-purple-600 text-sm font-medium rounded-xl hover:bg-purple-50 hover:border-purple-600 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:ring-offset-2 transition-all duration-300 shadow-md transform hover:scale-105">
+                                    <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+                                    </svg>
+                                    View Full Details
+                                </a>
+                            </div>
+                        </div>
+                    `;
+                })
+                .catch(error => {
+                    console.error('Error loading quick view:', error);
+                    quickViewContent.innerHTML = '<p class="text-red-600 p-6 font-inter">Sorry, could not load book details at this time.</p>';
+                });
+            };
+
+            window.closeQuickView = function() {
+                if (!quickViewModal || !quickViewDialog) return;
+                quickViewModal.style.opacity = '0';
+                quickViewDialog.classList.replace('scale-100', 'scale-95');
+                quickViewDialog.classList.replace('opacity-100', 'opacity-0');
+                setTimeout(() => {
+                    quickViewModal.classList.add('hidden');
+                    quickViewModal.classList.remove('flex');
+                    quickViewContent.innerHTML = '';
+                }, 500);
+            };
+
+            window.toggleWishlist = function(element, bookId) {
+                if (!bookId) return;
+                const button = element;
+                const svg = button.querySelector('svg');
+                if (!svg) return;
+                const isCurrentlyFilled = svg.classList.contains('fill-current');
+
+                svg.classList.toggle('fill-current', !isCurrentlyFilled);
+                svg.classList.toggle('text-red-500', !isCurrentlyFilled);
+                svg.classList.toggle('text-indigo-600', isCurrentlyFilled);
+                button.classList.add('animate-pulse');
+
+                fetch(`/wishlist/toggle/${bookId}`, {
+                    method: 'POST',
+                    headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' }
+                })
+                .then(response => response.ok ? response.json() : Promise.reject('Failed'))
+                .then(data => {
+                    if (!data.success) {
+                        svg.classList.toggle('fill-current', isCurrentlyFilled);
+                        svg.classList.toggle('text-red-500', isCurrentlyFilled);
+                        svg.classList.toggle('text-indigo-600', !isCurrentlyFilled);
+                        console.warn('Wishlist toggle failed on server.');
+                    }
+                })
+                .catch(error => {
+                    console.error('Error toggling wishlist:', error);
+                    svg.classList.toggle('fill-current', isCurrentlyFilled);
+                    svg.classList.toggle('text-red-500', isCurrentlyFilled);
+                    svg.classList.toggle('text-indigo-600', !isCurrentlyFilled);
+                });
+            };
+
+            if (backToTopButton) {
+                const toggleBackToTop = () => {
+                    const isHidden = window.scrollY <= 300;
+                    backToTopButton.classList.toggle('hidden', isHidden);
+                    setTimeout(() => {
+                        backToTopButton.classList.toggle('opacity-0', isHidden);
+                        backToTopButton.classList.toggle('translate-y-2', isHidden);
+                    }, 10);
+                };
+                window.addEventListener('scroll', toggleBackToTop, { passive: true });
+                backToTopButton.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+                toggleBackToTop();
+            }
+
+            if (quickViewModal) {
+                quickViewModal.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeQuickView(); });
+                quickViewModal.addEventListener('click', (e) => { if (e.target === quickViewModal) closeQuickView(); });
+            }
+        });
+    </script>
+{% endblock %}
